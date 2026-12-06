@@ -1,0 +1,6 @@
+{
+  "name": "Immagini — Ricerca Prodotti",
+  "description": "Visualizzatore immagini di ricerca prodotti con zoom interattivo e anteprima dettagli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
