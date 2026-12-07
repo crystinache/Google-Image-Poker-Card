@@ -35,3 +35,18 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+#portrait-lock-overlay {
+  display: none;
+}
+
+@media screen and (orientation: landscape) and (pointer: coarse) {
+  #portrait-app-shell {
+    display: none !important;
+  }
+
+  #portrait-lock-overlay {
+    display: flex !important;
+  }
+}
+

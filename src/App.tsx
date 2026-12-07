@@ -7,10 +7,15 @@ import {
   Info,
   MoreVertical,
   Share2,
+  Smartphone,
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import aceOfSpadesImg from './assets/images/ace_of_spades_amazon_1796663794224.jpg';
+import bicycleBlueDeckImg from './assets/images/bicycle_blue_deck_amazon_1796663794811.jpg';
 import bicycleDeckImg from './assets/images/bicycle_deck_amazon_1796598577139.jpg';
+import bicycleTwoPackImg from './assets/images/bicycle_two_pack_amazon_1796663794906.jpg';
+import kingOfHeartsImg from './assets/images/king_of_hearts_amazon_1796663794761.jpg';
 import pokerFanImg from './assets/images/poker_cards_fan_amazon_1796598578727.jpg';
 import { AmazonPreviewSheet } from './components/AmazonPreviewSheet';
 import { GoogleSearchResults } from './components/GoogleSearchResults';
@@ -180,6 +185,16 @@ export default function App() {
         window.history.pushState({ qhGuard: true }, '');
       } catch {
         // Ignore history errors
+      }
+      try {
+        const orientationApi = window.screen?.orientation as
+          | (ScreenOrientation & { lock?: (orientation: string) => Promise<void> })
+          | undefined;
+        orientationApi?.lock?.('portrait-primary')?.catch(() => {
+          // Ignore unsupported orientation lock in browser/iFrame
+        });
+      } catch {
+        // Ignore orientation lock errors
       }
     };
 
@@ -377,11 +392,20 @@ export default function App() {
     : 'bg-white border-slate-200 text-[#202124]';
 
   return (
-    <div className={`min-h-screen ${pageBg} flex flex-col`}>
-      {/* Authentic Google Images Top Bar */}
-      <header
-        className={`sticky top-0 z-30 ${headerBg} backdrop-blur-md px-2 sm:px-4 h-[52px] flex items-center justify-between border-b ${dividerBorder}`}
+    <>
+      <div
+        id="portrait-lock-overlay"
+        className={`fixed inset-0 z-50 ${pageBg} flex-col items-center justify-center gap-3 px-6 text-center`}
       >
+        <Smartphone className="w-10 h-10 opacity-75" />
+        <p className="text-base font-bold">{strings.rotatePortraitTitle}</p>
+      </div>
+
+      <div id="portrait-app-shell" className={`min-h-screen ${pageBg} flex flex-col`}>
+        {/* Authentic Google Images Top Bar */}
+        <header
+          className={`sticky top-0 z-30 ${headerBg} backdrop-blur-md px-2 h-[52px] flex items-center justify-between border-b ${dividerBorder}`}
+        >
         {/* Left: Amazon.com source (tap silently resets pupils and price) */}
         <button
           type="button"
@@ -477,25 +501,17 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Viewer Container: Full-width mobile stack, Google split view on desktop */}
-      <main className="flex-1 w-full max-w-7xl mx-auto lg:px-6 lg:py-6">
-        <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
-          {/* Left / Hero Column: Amazon White Studio Product Photo */}
-          <div
-            className={
-              isZoomed
-                ? 'lg:col-span-7 relative z-40'
-                : 'lg:col-span-7 lg:sticky lg:top-[76px]'
-            }
-          >
+      {/* Main Viewer Container: Strictly portrait single-column layout */}
+      <main className="flex-1 w-full max-w-md mx-auto">
+        <div className="flex flex-col">
+          {/* Hero Card Area */}
+          <div className={isZoomed ? 'relative z-40' : ''}>
             <div
               className={
                 isZoomed
                   ? 'w-full relative z-40 overflow-visible bg-transparent'
-                  : `w-full lg:rounded-2xl overflow-hidden bg-white ${
-                      isDark
-                        ? 'lg:border lg:border-white/10'
-                        : 'border-b lg:border border-[#dadce0]'
+                  : `w-full overflow-hidden bg-white ${
+                      isDark ? '' : 'border-b border-[#dadce0]'
                     }`
               }
             >
@@ -510,8 +526,8 @@ export default function App() {
             </div>
           </div>
 
-          {/* Right / Bottom Column: Product Details + Google Action Buttons (Visita, Condividi, Salva) */}
-          <div className="lg:col-span-5 px-4 pt-3.5 pb-10 lg:px-0 lg:pt-1 space-y-4">
+          {/* Product Details + Google Action Buttons (Visita, Condividi, Salva) */}
+          <div className="px-4 pt-3.5 pb-10 space-y-4">
             {/* Source, Title + Visita on same row, & Availability */}
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs">
@@ -604,7 +620,7 @@ export default function App() {
                 <h2 className="text-sm font-bold">{strings.relatedImages}</h2>
                 <button
                   type="button"
-                  onClick={handleCloseToResults}
+                  onClick={handleVisitGoogleImages}
                   className={`text-xs font-medium flex items-center gap-0.5 ${
                     isDark ? 'text-[#8ab4f8]' : 'text-[#1a73e8]'
                   }`}
@@ -614,48 +630,55 @@ export default function App() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAmazonSheet(true)}
-                  className="text-left group focus:outline-none"
-                >
-                  <div className="aspect-square rounded-xl bg-white p-2.5 overflow-hidden border border-black/10 flex items-center justify-center">
-                    <img
-                      src={bicycleDeckImg}
-                      alt={strings.relatedDeckTitle}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                    />
-                  </div>
-                  <p className={`text-[11px] font-bold mt-1.5 truncate ${mutedText}`}>
-                    Amazon.com
-                  </p>
-                  <p className="text-xs font-bold leading-snug line-clamp-2">
-                    {strings.relatedDeckTitle}
-                  </p>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowAmazonSheet(true)}
-                  className="text-left group focus:outline-none"
-                >
-                  <div className="aspect-square rounded-xl bg-white p-2.5 overflow-hidden border border-black/10 flex items-center justify-center">
-                    <img
-                      src={pokerFanImg}
-                      alt={strings.relatedFanTitle}
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                    />
-                  </div>
-                  <p className={`text-[11px] font-bold mt-1.5 truncate ${mutedText}`}>
-                    Amazon.com
-                  </p>
-                  <p className="text-xs font-bold leading-snug line-clamp-2">
-                    {strings.relatedFanTitle}
-                  </p>
-                </button>
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  {
+                    src: bicycleDeckImg,
+                    title: strings.relatedDeckTitle,
+                  },
+                  {
+                    src: pokerFanImg,
+                    title: strings.relatedFanTitle,
+                  },
+                  {
+                    src: aceOfSpadesImg,
+                    title: strings.relatedAceSpadesTitle,
+                  },
+                  {
+                    src: bicycleBlueDeckImg,
+                    title: strings.relatedBlueDeckTitle,
+                  },
+                  {
+                    src: kingOfHeartsImg,
+                    title: strings.relatedKingHeartsTitle,
+                  },
+                  {
+                    src: bicycleTwoPackImg,
+                    title: strings.relatedTwoPackTitle,
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.title}
+                    type="button"
+                    onClick={() => setShowAmazonSheet(true)}
+                    className="text-left group focus:outline-none"
+                  >
+                    <div className="aspect-square rounded-xl bg-white p-2.5 overflow-hidden border border-black/10 flex items-center justify-center">
+                      <img
+                        src={item.src}
+                        alt={item.title}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                      />
+                    </div>
+                    <p className={`text-[11px] font-bold mt-1.5 truncate ${mutedText}`}>
+                      Amazon.com
+                    </p>
+                    <p className="text-xs font-bold leading-snug line-clamp-2">
+                      {item.title}
+                    </p>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -689,6 +712,7 @@ export default function App() {
         onUpdateSettings={updateSettings}
         strings={strings}
       />
-    </div>
+      </div>
+    </>
   );
 }

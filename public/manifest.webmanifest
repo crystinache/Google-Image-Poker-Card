@@ -1,0 +1,9 @@
+{
+  "name": "Google Images Viewer",
+  "short_name": "Images",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff"
+}
