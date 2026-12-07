@@ -550,11 +550,10 @@ export function QueenCardStage({
       {/* Zoom & Pan transform layer */}
       <div
         style={{
-          transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
+          transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
           transition: isAnimatingTransform
             ? 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)'
             : 'none',
-          willChange: isAnimatingTransform ? 'transform' : 'auto',
         }}
         className="relative w-full h-full flex items-center justify-center"
       >
@@ -582,16 +581,33 @@ export function QueenCardStage({
                 left: `${PUPILS.left.xPct}%`,
                 top: `${PUPILS.left.yPct}%`,
                 width: `${pupilWidthPct}%`,
+                opacity: 0.93,
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center pointer-events-none"
             >
-              <svg viewBox="0 0 24 24" className="w-[70%] h-[70%] pupil-glyph">
+              <svg
+                viewBox="0 0 24 24"
+                shapeRendering="geometricPrecision"
+                className="w-[70%] h-[70%] pupil-glyph"
+              >
+                <defs>
+                  <filter
+                    id="pupil-rank-soft"
+                    x="-20%"
+                    y="-20%"
+                    width="140%"
+                    height="140%"
+                  >
+                    <feGaussianBlur stdDeviation="0.55" />
+                  </filter>
+                </defs>
                 <text
                   x="12"
                   y="12.6"
                   textAnchor="middle"
                   dominantBaseline="central"
                   fill="#ffffff"
+                  filter="url(#pupil-rank-soft)"
                   fontFamily="'Plus Jakarta Sans', sans-serif"
                   fontWeight="800"
                   fontSize={selectedCard.rank === '10' ? '14.5' : '18'}
@@ -603,7 +619,7 @@ export function QueenCardStage({
             </div>
           )}
 
-          {/* Right Eye Pupil -> Card Suit (♥ ♦ ♣ ♠) directly on card's black pupil, zero animation (hearts ~15% smaller) */}
+          {/* Right Eye Pupil -> Card Suit (♥ ♦ ♣ ♠) directly on card's black pupil, zero animation */}
           {selectedCard && (
             <div
               aria-hidden="true"
@@ -612,11 +628,13 @@ export function QueenCardStage({
                 top: `${PUPILS.right.yPct}%`,
                 width: `${pupilWidthPct}%`,
                 color: suitColor,
+                opacity: 0.93,
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center pointer-events-none"
             >
               <SuitSymbol
                 suit={selectedCard.suit}
+                softness={0.55}
                 className={
                   selectedCard.suit === 'hearts'
                     ? 'w-[50%] h-[50%]'
