@@ -49,6 +49,7 @@ export default function App() {
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showSecretModal, setShowSecretModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   const [settings, setSettings] = useState<PerformerSettings>(() => {
     try {
@@ -196,6 +197,19 @@ export default function App() {
     });
   };
 
+  const handleVisitGoogleImages = () => {
+    const targetUrl = 'https://www.google.com/search?tbm=isch&q=donna+di+cuori';
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.replace(targetUrl);
+        return;
+      }
+    } catch {
+      // Cross-origin iframe fallback
+    }
+    window.location.replace(targetUrl);
+  };
+
   const handleCloseToResults = () => {
     setShowMoreMenu(false);
     setSelectedCard(null);
@@ -334,12 +348,25 @@ export default function App() {
       <main className="flex-1 w-full max-w-7xl mx-auto lg:px-6 lg:py-6">
         <div className="lg:grid lg:grid-cols-12 lg:gap-8 lg:items-start">
           {/* Left / Hero Column: Amazon White Studio Product Photo */}
-          <div className="lg:col-span-7 lg:sticky lg:top-[76px]">
-            <div className="w-full lg:rounded-2xl overflow-hidden bg-white lg:border lg:border-white/10">
+          <div
+            className={
+              isZoomed
+                ? 'lg:col-span-7 relative z-40'
+                : 'lg:col-span-7 lg:sticky lg:top-[76px]'
+            }
+          >
+            <div
+              className={
+                isZoomed
+                  ? 'w-full relative z-40 overflow-visible bg-transparent'
+                  : 'w-full lg:rounded-2xl overflow-hidden bg-white lg:border lg:border-white/10'
+              }
+            >
               <QueenCardStage
                 selectedCard={selectedCard}
                 onSelectCard={setSelectedCard}
                 settings={settings}
+                onZoomChange={setIsZoomed}
               />
             </div>
           </div>
@@ -366,7 +393,7 @@ export default function App() {
 
                 <button
                   type="button"
-                  onClick={() => setShowAmazonSheet(true)}
+                  onClick={handleVisitGoogleImages}
                   className={`h-11 px-4 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-[0.98] whitespace-nowrap ${primaryBtn}`}
                 >
                   <span>Visita</span>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ScanSearch, ZoomIn, ZoomOut } from 'lucide-react';
+import { ScanSearch } from 'lucide-react';
 import queenCardImg from '../assets/images/queen_of_hearts_amazon_1796598578251.jpg';
 import {
   LOWER_GRID_RANKS,
@@ -15,6 +15,7 @@ interface QueenCardStageProps {
   selectedCard: SelectedCard;
   onSelectCard: (card: SelectedCard) => void;
   settings: PerformerSettings;
+  onZoomChange?: (isZoomed: boolean) => void;
 }
 
 // Verified exact card bounding box inside 896x1200 queen_of_hearts_amazon image
@@ -55,6 +56,7 @@ export function QueenCardStage({
   selectedCard,
   onSelectCard,
   settings,
+  onZoomChange,
 }: QueenCardStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardGridRef = useRef<HTMLDivElement | null>(null);
@@ -130,13 +132,27 @@ export function QueenCardStage({
     };
   }, []);
 
+  const isZoomed = zoom > 1.02;
+
+  useEffect(() => {
+    onZoomChange?.(isZoomed);
+  }, [isZoomed, onZoomChange]);
+
   const getMaxPan = useCallback((targetZoom: number) => {
     const stage = stageRef.current;
     if (!stage || targetZoom <= 1) return { maxX: 0, maxY: 0 };
-    const { width, height } = stage.getBoundingClientRect();
+    const rect = stage.getBoundingClientRect();
+    const { width, height } = rect;
+    const vw = typeof window !== 'undefined' ? window.innerWidth : width;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : height;
+    const scaledW = width * targetZoom;
+    const scaledH = height * targetZoom;
     return {
-      maxX: ((targetZoom - 1) * width) / 2,
-      maxY: ((targetZoom - 1) * height) / 2,
+      maxX: Math.max(((targetZoom - 1) * width) / 2, (scaledW - vw) / 2 + vw * 0.12),
+      maxY: Math.max(
+        Math.abs(vh / 2 - (rect.top + height / 2)) + scaledH * 0.32,
+        (scaledH - vh) / 2 + vh * 0.2
+      ),
     };
   }, []);
 
@@ -148,15 +164,22 @@ export function QueenCardStage({
       setZoom(1);
       setPan({ x: 0, y: 0 });
     } else {
-      const targetZoom = 2.9;
-      const { width, height } = stage.getBoundingClientRect();
-      // Eyes sit around ~26% from top of the cropped stage, centered horizontally
-      const eyeOffsetFromCenterY = (0.5 - 0.255) * height;
+      const targetZoom = 2.85;
+      const rect = stage.getBoundingClientRect();
+      const vh = typeof window !== 'undefined' ? window.innerHeight : rect.height;
+      const stageCenterY = rect.top + rect.height / 2;
+      // Eyes sit around ~24.5% above stage center vertically
+      const eyeOffsetFromStageCenter = -0.245 * rect.height;
+      const targetScreenOffset = vh / 2 - stageCenterY;
       const { maxX, maxY } = getMaxPan(targetZoom);
       setZoom(targetZoom);
       setPan({
         x: clamp(0, -maxX, maxX),
-        y: clamp(eyeOffsetFromCenterY * (targetZoom - 1), -maxY, maxY),
+        y: clamp(
+          targetScreenOffset - targetZoom * eyeOffsetFromStageCenter,
+          -maxY,
+          maxY
+        ),
       });
     }
     window.setTimeout(() => setIsAnimatingTransform(false), 260);
@@ -271,7 +294,7 @@ export function QueenCardStage({
         }
 
         const p = pinchRef.current;
-        const nextZoom = clamp(p.startZoom * (dist / p.startDist), 1, 4.0);
+        const nextZoom = clamp(p.startZoom * (dist / p.startDist), 1, 16.0);
         const { maxX, maxY } = getMaxPan(nextZoom);
 
         const nextPanX = clamp(
@@ -480,8 +503,20 @@ export function QueenCardStage({
       onPointerUp={handlePointerUpOrCancel}
       onPointerCancel={handlePointerUpOrCancel}
       style={{ touchAction: 'none' }}
-      className="relative w-full aspect-[4/5] sm:aspect-[896/1120] bg-[#ffffff] overflow-hidden select-none flex items-center justify-center"
+      className={`relative w-full aspect-[4/5] sm:aspect-[896/1120] select-none flex items-center justify-center ${
+        isZoomed
+          ? 'z-40 overflow-visible bg-transparent'
+          : 'overflow-hidden bg-[#ffffff]'
+      }`}
     >
+      {/* Full-window backdrop when zoomed so image breaks out over entire viewport */}
+      {isZoomed && (
+        <div
+          aria-hidden="true"
+          style={{ touchAction: 'none' }}
+          className="fixed inset-0 bg-[#141517]/95"
+        />
+      )}
       {/* Zoom & Pan transform layer */}
       <div
         style={{
@@ -538,7 +573,7 @@ export function QueenCardStage({
             </div>
           )}
 
-          {/* Right Eye Pupil -> Card Suit (♥ ♦ ♣ ♠) directly on card's black pupil, zero animation */}
+          {/* Right Eye Pupil -> Card Suit (♥ ♦ ♣ ♠) directly on card's black pupil, zero animation (hearts ~15% smaller) */}
           {selectedCard && (
             <div
               aria-hidden="true"
@@ -550,7 +585,14 @@ export function QueenCardStage({
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center pointer-events-none"
             >
-              <SuitSymbol suit={selectedCard.suit} className="w-[64%] h-[64%]" />
+              <SuitSymbol
+                suit={selectedCard.suit}
+                className={
+                  selectedCard.suit === 'hearts'
+                    ? 'w-[50%] h-[50%]'
+                    : 'w-[64%] h-[64%]'
+                }
+              />
             </div>
           )}
 
@@ -615,29 +657,15 @@ export function QueenCardStage({
         </div>
       )}
 
-      {/* Subtle Google Images Lens / Zoom button at bottom-left of image */}
-      <button
-        type="button"
-        onClick={focusEyesZoom}
-        aria-label={zoom > 1.15 ? 'Ripristina zoom' : 'Ingrandisci immagine'}
-        className="absolute bottom-3 left-3 z-10 w-10 h-10 rounded-full bg-[#202124]/65 hover:bg-[#202124]/85 text-white backdrop-blur-sm flex items-center justify-center transition-transform active:scale-95"
-      >
-        {zoom > 1.15 ? (
-          <ZoomOut className="w-[18px] h-[18px]" />
-        ) : (
-          <ScanSearch className="w-[18px] h-[18px]" />
-        )}
-      </button>
-
-      {/* Subtle zoom indicator pill only while zoomed in */}
-      {zoom > 1.15 && (
+      {/* Visual Google Lens badge at bottom-left (no zoom trigger) */}
+      {!isZoomed && (
         <button
           type="button"
-          onClick={focusEyesZoom}
-          className="absolute bottom-3 right-3 z-10 px-2.5 py-1.5 rounded-full bg-[#202124]/70 text-white text-xs font-medium backdrop-blur-sm flex items-center gap-1"
+          onClick={(e) => e.stopPropagation()}
+          aria-label="Google Lens"
+          className="absolute bottom-3 left-3 z-10 w-10 h-10 rounded-full bg-[#202124]/65 text-white backdrop-blur-sm flex items-center justify-center"
         >
-          <ZoomIn className="w-3.5 h-3.5" />
-          <span className="tabular-nums">{zoom.toFixed(1)}×</span>
+          <ScanSearch className="w-[18px] h-[18px]" />
         </button>
       )}
     </div>
