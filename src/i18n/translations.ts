@@ -132,11 +132,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   it: {
     htmlLang: 'it',
     pageTitle: 'Carta da poker Donna di Cuori - Cerca con Google',
-    productTitle:
-      'Bicycle Carta Singola Donna di Cuori – Mazzo Standard Poker Size (Rosso)',
-    productTitleShort: 'Bicycle Carta Singola Donna di Cuori - Poker Size',
+    productTitle: 'Donna di Cuori – Mazzo Standard Poker Size (Rosso)',
+    productTitleShort: 'Donna di Cuori - Poker Size',
     productTitleAmazon:
-      'Bicycle Carta Singola Donna di Cuori (Q♥) — Edizione Standard Poker Size, Finitura Air-Cushion',
+      'Donna di Cuori (Q♥) — Edizione Standard Poker Size, Finitura Air-Cushion',
     cardAlt: 'Carta da poker Donna di Cuori Bicycle su sfondo bianco',
     available: 'Disponibile',
     freePrime: 'Consegna gratuita Prime',
@@ -235,11 +234,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   en: {
     htmlLang: 'en',
     pageTitle: 'Queen of Hearts Playing Card - Google Search',
-    productTitle:
-      'Bicycle Single Card Queen of Hearts – Standard Poker Size Deck (Red)',
-    productTitleShort: 'Bicycle Single Card Queen of Hearts - Poker Size',
+    productTitle: 'Queen of Hearts – Standard Poker Size Deck (Red)',
+    productTitleShort: 'Queen of Hearts - Poker Size',
     productTitleAmazon:
-      'Bicycle Single Card Queen of Hearts (Q♥) — Standard Poker Size Edition, Air-Cushion Finish',
+      'Queen of Hearts (Q♥) — Standard Poker Size Edition, Air-Cushion Finish',
     cardAlt: 'Bicycle Queen of Hearts playing card on white background',
     available: 'In stock',
     freePrime: 'Free Prime delivery',
@@ -338,11 +336,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   es: {
     htmlLang: 'es',
     pageTitle: 'Carta de póker Reina de Corazones - Buscar con Google',
-    productTitle:
-      'Bicycle Carta Individual Reina de Corazones – Baraja Estándar Poker Size (Roja)',
-    productTitleShort: 'Bicycle Carta Individual Reina de Corazones - Poker',
+    productTitle: 'Reina de Corazones – Baraja Estándar Poker Size (Roja)',
+    productTitleShort: 'Reina de Corazones - Poker',
     productTitleAmazon:
-      'Bicycle Carta Individual Reina de Corazones (Q♥) — Edición Estándar Poker Size, Acabado Air-Cushion',
+      'Reina de Corazones (Q♥) — Edición Estándar Poker Size, Acabado Air-Cushion',
     cardAlt: 'Carta de póker Reina de Corazones Bicycle sobre fondo blanco',
     available: 'Disponible',
     freePrime: 'Envío gratis Prime',
@@ -460,11 +457,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   fr: {
     htmlLang: 'fr',
     pageTitle: 'Carte à jouer Dame de Cœur - Recherche Google',
-    productTitle:
-      'Bicycle Carte Unique Dame de Cœur – Jeu Standard Format Poker (Rouge)',
-    productTitleShort: 'Bicycle Carte Unique Dame de Cœur - Format Poker',
+    productTitle: 'Dame de Cœur – Jeu Standard Format Poker (Rouge)',
+    productTitleShort: 'Dame de Cœur - Format Poker',
     productTitleAmazon:
-      'Bicycle Carte Unique Dame de Cœur (Q♥) — Édition Standard Poker Size, Finition Air-Cushion',
+      'Dame de Cœur (Q♥) — Édition Standard Poker Size, Finition Air-Cushion',
     cardAlt: 'Carte à jouer Dame de Cœur Bicycle sur fond blanc',
     available: 'En stock',
     freePrime: 'Livraison gratuite Prime',
@@ -582,11 +578,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   de: {
     htmlLang: 'de',
     pageTitle: 'Spielkarte Herzdame - Google Suche',
-    productTitle:
-      'Bicycle Einzelkarte Herzdame – Standard Pokerformat (Rot)',
-    productTitleShort: 'Bicycle Einzelkarte Herzdame - Pokerformat',
+    productTitle: 'Herzdame – Standard Pokerformat (Rot)',
+    productTitleShort: 'Herzdame - Pokerformat',
     productTitleAmazon:
-      'Bicycle Einzelkarte Herzdame (Q♥) — Standard Poker Size Edition, Air-Cushion Finish',
+      'Herzdame (Q♥) — Standard Poker Size Edition, Air-Cushion Finish',
     cardAlt: 'Bicycle Herzdame Spielkarte auf weißem Hintergrund',
     available: 'Auf Lager',
     freePrime: 'Kostenlose Prime-Lieferung',
@@ -704,11 +699,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   pt: {
     htmlLang: 'pt',
     pageTitle: 'Carta de pôquer Dama de Copas - Pesquisa Google',
-    productTitle:
-      'Bicycle Carta Avulsa Dama de Copas – Baralho Padrão Poker Size (Vermelho)',
-    productTitleShort: 'Bicycle Carta Avulsa Dama de Copas - Poker',
+    productTitle: 'Dama de Copas – Baralho Padrão Poker Size (Vermelho)',
+    productTitleShort: 'Dama de Copas - Poker',
     productTitleAmazon:
-      'Bicycle Carta Avulsa Dama de Copas (Q♥) — Edição Padrão Poker Size, Acabamento Air-Cushion',
+      'Dama de Copas (Q♥) — Edição Padrão Poker Size, Acabamento Air-Cushion',
     cardAlt: 'Carta de pôquer Dama de Copas Bicycle em fundo branco',
     available: 'Em estoque',
     freePrime: 'Frete grátis Prime',
@@ -826,11 +820,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   ro: {
     htmlLang: 'ro',
     pageTitle: 'Carte de joc Dama de Inimă Roșie - Căutare Google',
-    productTitle:
-      'Bicycle Carte Individuală Dama de Inimă Roșie – Pachet Standard Poker Size (Roșu)',
-    productTitleShort: 'Bicycle Carte Individuală Dama de Inimă Roșie',
+    productTitle: 'Dama de Inimă Roșie – Pachet Standard Poker Size (Roșu)',
+    productTitleShort: 'Dama de Inimă Roșie',
     productTitleAmazon:
-      'Bicycle Carte Individuală Dama de Inimă Roșie (Q♥) — Ediție Standard Poker Size',
+      'Dama de Inimă Roșie (Q♥) — Ediție Standard Poker Size',
     cardAlt: 'Carte de poker Dama de Inimă Roșie Bicycle pe fundal alb',
     available: 'În stoc',
     freePrime: 'Livrare gratuită Prime',
@@ -948,11 +941,10 @@ export const TRANSLATIONS: Record<SupportedLang, AppStrings> = {
   nl: {
     htmlLang: 'nl',
     pageTitle: 'Speelkaart Harten Vrouw - Google Zoeken',
-    productTitle:
-      'Bicycle Enkele Kaart Harten Vrouw – Standaard Pokerformaat (Rood)',
-    productTitleShort: 'Bicycle Enkele Kaart Harten Vrouw - Poker',
+    productTitle: 'Harten Vrouw – Standaard Pokerformaat (Rood)',
+    productTitleShort: 'Harten Vrouw - Poker',
     productTitleAmazon:
-      'Bicycle Enkele Kaart Harten Vrouw (Q♥) — Standaard Poker Size Editie, Air-Cushion Finish',
+      'Harten Vrouw (Q♥) — Standaard Poker Size Editie, Air-Cushion Finish',
     cardAlt: 'Bicycle Harten Vrouw speelkaart op witte achtergrond',
     available: 'Op voorraad',
     freePrime: 'Gratis Prime-bezorging',

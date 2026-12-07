@@ -40,7 +40,7 @@ const PUPIL_WIDTH_PCT: Record<PerformerSettings['pupilScale'], number> = {
   large: 1.45,
 };
 
-const BASE_CROP_SCALE = 1.22;
+const BASE_CROP_SCALE = 1.403;
 const SWIPE_THRESHOLD_PX = 18;
 
 function clamp(val: number, min: number, max: number) {
@@ -172,8 +172,8 @@ export function QueenCardStage({
       const rect = stage.getBoundingClientRect();
       const vh = typeof window !== 'undefined' ? window.innerHeight : rect.height;
       const stageCenterY = rect.top + rect.height / 2;
-      // Eyes sit around ~24.5% above stage center vertically
-      const eyeOffsetFromStageCenter = -0.245 * rect.height;
+      // Eyes sit around ~27.7% above stage center vertically
+      const eyeOffsetFromStageCenter = -0.277 * rect.height;
       const targetScreenOffset = vh / 2 - stageCenterY;
       const { maxX, maxY } = getMaxPan(targetZoom);
       setZoom(targetZoom);
@@ -533,7 +533,7 @@ export function QueenCardStage({
       onPointerUp={handlePointerUpOrCancel}
       onPointerCancel={handlePointerUpOrCancel}
       style={{ touchAction: 'none' }}
-      className={`relative w-full aspect-[4/5] sm:aspect-[896/1120] select-none flex items-center justify-center ${
+      className={`relative w-full aspect-[5/7] sm:aspect-[5/7] select-none flex items-center justify-center ${
         isZoomed
           ? 'z-40 overflow-visible bg-transparent'
           : 'overflow-hidden bg-[#ffffff]'
@@ -562,7 +562,7 @@ export function QueenCardStage({
         <div
           style={{
             transform: `scale(${BASE_CROP_SCALE})`,
-            transformOrigin: '50% 51.5%',
+            transformOrigin: '50% 54.5%',
           }}
           className="relative w-full aspect-[896/1200]"
         >

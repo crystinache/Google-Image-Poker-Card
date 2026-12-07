@@ -502,18 +502,20 @@ export default function App() {
                 </button>
               </div>
 
-              <div className={`flex items-center gap-2 text-xs ${mutedText}`}>
-                {selectedCard && !isCardLocked ? (
-                  <span className="font-bold tabular-nums inline-flex items-center">
-                    <SuitSymbol
-                      suit={selectedCard.suit}
-                      className="w-[11px] h-[11px] inline-block mr-[1px]"
-                    />
-                    <span>{selectedCard.rank},99*</span>
-                  </span>
-                ) : (
-                  <span className="font-bold tabular-nums">€4,99*</span>
-                )}
+              <div className={`flex items-center gap-1.5 text-xs ${mutedText}`}>
+                <span className="w-[54px] shrink-0 font-bold tabular-nums inline-flex items-center whitespace-nowrap">
+                  {selectedCard && !isCardLocked ? (
+                    <>
+                      <SuitSymbol
+                        suit={selectedCard.suit}
+                        className="w-[11px] h-[11px] inline-block mr-[1px] shrink-0"
+                      />
+                      <span>{selectedCard.rank},99*</span>
+                    </>
+                  ) : (
+                    <span>€4,99*</span>
+                  )}
+                </span>
                 <span aria-hidden="true">·</span>
                 <span>{strings.freePrime}</span>
               </div>
