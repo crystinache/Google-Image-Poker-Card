@@ -592,12 +592,12 @@ export function QueenCardStage({
                 <defs>
                   <filter
                     id="pupil-rank-soft"
-                    x="-20%"
-                    y="-20%"
-                    width="140%"
-                    height="140%"
+                    x="-25%"
+                    y="-25%"
+                    width="150%"
+                    height="150%"
                   >
-                    <feGaussianBlur stdDeviation="0.85" />
+                    <feGaussianBlur stdDeviation="0.94" />
                   </filter>
                 </defs>
                 <text
@@ -632,7 +632,7 @@ export function QueenCardStage({
             >
               <SuitSymbol
                 suit={selectedCard.suit}
-                softness={0.85}
+                softness={0.94}
                 className={
                   selectedCard.suit === 'hearts'
                     ? 'w-[50%] h-[50%]'

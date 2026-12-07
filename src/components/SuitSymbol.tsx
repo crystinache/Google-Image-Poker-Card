@@ -34,10 +34,10 @@ export function SuitSymbol({
       <defs>
         <filter
           id={filterId}
-          x="-20%"
-          y="-20%"
-          width="140%"
-          height="140%"
+          x="-25%"
+          y="-25%"
+          width="150%"
+          height="150%"
         >
           <feGaussianBlur stdDeviation={softness} />
         </filter>
