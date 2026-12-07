@@ -634,7 +634,8 @@ export function QueenCardStage({
             >
               <SuitSymbol
                 suit={selectedCard.suit}
-                softness={0.55}
+                pixelated
+                softness={0.35}
                 className={
                   selectedCard.suit === 'hearts'
                     ? 'w-[50%] h-[50%]'
