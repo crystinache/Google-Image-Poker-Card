@@ -1,10 +1,9 @@
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, X } from 'lucide-react';
+import type { AppStrings } from '../i18n/translations';
 import {
   LOWER_GRID_RANKS,
   type PerformerSettings,
-  RANK_LABELS_IT,
   type SelectedCard,
-  SUIT_LABELS_IT,
 } from '../types/card';
 import { SuitSymbol } from './SuitSymbol';
 
@@ -14,6 +13,7 @@ interface SecretSettingsModalProps {
   selectedCard: SelectedCard;
   onClearCard: () => void;
   settings: PerformerSettings;
+  strings: AppStrings;
   onUpdateSettings: (next: Partial<PerformerSettings>) => void;
 }
 
@@ -23,6 +23,7 @@ export function SecretSettingsModal({
   selectedCard,
   onClearCard,
   settings,
+  strings,
   onUpdateSettings,
 }: SecretSettingsModalProps) {
   if (!isOpen) return null;
@@ -31,22 +32,20 @@ export function SecretSettingsModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Impostazioni e allenamento"
+      aria-label={strings.settingsTitle}
       className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div className="w-full sm:max-w-md bg-[#1a1c1e] text-[#e8eaed] border-t sm:border border-[#303134] rounded-t-3xl sm:rounded-2xl max-h-[90vh] overflow-y-auto p-5 space-y-5 shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold">Calibrazione e Pratica</h2>
-            <p className="text-xs text-[#9aa0a6]">
-              Menu riservato (pressione lunga sul copyright o triplo tap su ⋮)
-            </p>
+            <h2 className="text-base font-semibold">{strings.settingsTitle}</h2>
+            <p className="text-xs text-[#9aa0a6]">{strings.settingsSubtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Chiudi"
+            aria-label={strings.closeImageLabel}
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#303134] hover:bg-[#3c4043]"
           >
             <X className="w-5 h-5" />
@@ -56,13 +55,13 @@ export function SecretSettingsModal({
         {/* Active Card Status */}
         <div className="p-3.5 rounded-xl bg-[#25272a] flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs text-[#9aa0a6]">Carta attuale nelle pupille</p>
+            <p className="text-xs text-[#9aa0a6]">{strings.settingsCurrentCard}</p>
             <p className="text-sm font-semibold mt-0.5 flex items-center gap-1.5">
               {selectedCard ? (
                 <>
                   <span>
-                    {RANK_LABELS_IT[selectedCard.rank]} di{' '}
-                    {SUIT_LABELS_IT[selectedCard.suit]}
+                    {strings.rankLabels[selectedCard.rank]} ·{' '}
+                    {strings.suitLabels[selectedCard.suit]}
                   </span>
                   <span
                     className={
@@ -77,7 +76,7 @@ export function SecretSettingsModal({
                 </>
               ) : (
                 <span className="text-[#9aa0a6] font-normal">
-                  Nessuna (pupille vuote)
+                  {strings.settingsNoCard}
                 </span>
               )}
             </p>
@@ -88,19 +87,19 @@ export function SecretSettingsModal({
             className="px-3 py-2 rounded-lg bg-[#303134] hover:bg-[#3c4043] text-xs font-medium flex items-center gap-1.5 shrink-0"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Azzera</span>
+            <span>{strings.settingsReset}</span>
           </button>
         </div>
 
         {/* Gesture Quick Map */}
         <div className="space-y-2.5">
           <p className="text-xs font-medium text-[#9aa0a6]">
-            Mappa griglia invisibile e direzioni
+            {strings.settingsGridMapTitle}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-[#303134] bg-[#25272a] overflow-hidden text-center">
               <div className="py-2 border-b border-dashed border-[#4b5563] text-[11px] font-bold text-sky-300">
-                Inizio → Mento sup. · K
+                {strings.settingsTopChinK}
               </div>
               <div className="grid grid-cols-4 text-[11px] font-semibold">
                 {LOWER_GRID_RANKS.flat().map((rank) => (
@@ -117,19 +116,19 @@ export function SecretSettingsModal({
             <div className="rounded-xl border border-[#303134] bg-[#25272a] p-2.5 flex flex-col justify-center gap-1.5 text-xs">
               <div className="flex items-center gap-2">
                 <ArrowUp className="w-3.5 h-3.5 text-red-400" />
-                <span>Alto = Cuori ♥</span>
+                <span>{strings.dirUpHearts}</span>
               </div>
               <div className="flex items-center gap-2">
                 <ArrowRight className="w-3.5 h-3.5 text-red-400" />
-                <span>Destra = Quadri ♦</span>
+                <span>{strings.dirRightDiamonds}</span>
               </div>
               <div className="flex items-center gap-2">
                 <ArrowDown className="w-3.5 h-3.5 text-slate-200" />
-                <span>Basso = Fiori ♣</span>
+                <span>{strings.dirDownClubs}</span>
               </div>
               <div className="flex items-center gap-2">
                 <ArrowLeft className="w-3.5 h-3.5 text-slate-200" />
-                <span>Sinistra = Picche ♠</span>
+                <span>{strings.dirLeftSpades}</span>
               </div>
             </div>
           </div>
@@ -141,10 +140,10 @@ export function SecretSettingsModal({
           <label className="flex items-center justify-between gap-3 cursor-pointer py-1">
             <div>
               <span className="text-sm font-medium block">
-                Griglia di allenamento visibile
+                {strings.settingsShowGrid}
               </span>
               <span className="text-xs text-[#9aa0a6]">
-                Mostra i riquadri e l&apos;anteprima live durante le prove
+                {strings.settingsShowGridSub}
               </span>
             </div>
             <input
@@ -160,14 +159,14 @@ export function SecretSettingsModal({
           {/* Pupil Size */}
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-[#9aa0a6]">
-              Dimensione simboli nelle pupille
+              {strings.settingsPupilSize}
             </span>
             <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#25272a] rounded-xl">
               {(
                 [
-                  ['compact', 'Compatta'],
-                  ['standard', 'Standard'],
-                  ['large', 'Grande'],
+                  ['compact', strings.sizeCompact],
+                  ['standard', strings.sizeStandard],
+                  ['large', strings.sizeLarge],
                 ] as const
               ).map(([value, label]) => (
                 <button
@@ -189,7 +188,7 @@ export function SecretSettingsModal({
           {/* Color Mode */}
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-[#9aa0a6]">
-              Colore seme nella pupilla destra
+              {strings.settingsPupilColor}
             </span>
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#25272a] rounded-xl">
               <button
@@ -201,7 +200,7 @@ export function SecretSettingsModal({
                     : 'text-[#e8eaed] hover:bg-[#303134]'
                 }`}
               >
-                Tutto Bianco (Default)
+                {strings.colorWhiteOnly}
               </button>
               <button
                 type="button"
@@ -212,7 +211,7 @@ export function SecretSettingsModal({
                     : 'text-[#e8eaed] hover:bg-[#303134]'
                 }`}
               >
-                Rosso ♥♦ / Bianco ♣♠
+                {strings.colorBicolor}
               </button>
             </div>
           </div>
@@ -220,14 +219,14 @@ export function SecretSettingsModal({
           {/* Reveal Delay */}
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-[#9aa0a6]">
-              Ritardo comparsa dopo il gesto
+              {strings.settingsDelay}
             </span>
             <div className="grid grid-cols-3 gap-1.5 p-1 bg-[#25272a] rounded-xl">
               {(
                 [
-                  [0, 'Istantaneo'],
-                  [800, '0,8 sec'],
-                  [1500, '1,5 sec'],
+                  [0, strings.delayInstant],
+                  [800, '0.8s'],
+                  [1500, '1.5s'],
                 ] as const
               ).map(([ms, label]) => (
                 <button
@@ -249,7 +248,7 @@ export function SecretSettingsModal({
           {/* Theme */}
           <div className="space-y-1.5">
             <span className="text-xs font-medium text-[#9aa0a6]">
-              Tema visualizzatore Google Immagini
+              {strings.settingsTheme}
             </span>
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#25272a] rounded-xl">
               <button
@@ -261,7 +260,7 @@ export function SecretSettingsModal({
                     : 'text-[#e8eaed] hover:bg-[#303134]'
                 }`}
               >
-                Chiaro (Default)
+                {strings.themeLight}
               </button>
               <button
                 type="button"
@@ -272,16 +271,14 @@ export function SecretSettingsModal({
                     : 'text-[#e8eaed] hover:bg-[#303134]'
                 }`}
               >
-                Scuro
+                {strings.themeDark}
               </button>
             </div>
           </div>
 
           {/* Haptic */}
           <label className="flex items-center justify-between gap-3 cursor-pointer py-1">
-            <span className="text-sm font-medium">
-              Vibrazione conferma gesto
-            </span>
+            <span className="text-sm font-medium">{strings.settingsHaptic}</span>
             <input
               type="checkbox"
               checked={settings.hapticFeedback}
@@ -294,7 +291,7 @@ export function SecretSettingsModal({
         </div>
 
         <p className="text-[11px] text-[#9aa0a6] pt-2 border-t border-[#303134] leading-relaxed">
-          Suggerimento: doppio tap su &quot;Condividi&quot; per alternare modalità Chiara/Scura. Tocca &quot;Amazon.com&quot; in alto a sinistra per sbloccare e azzerare le pupille.
+          {strings.settingsTip}
         </p>
       </div>
     </div>

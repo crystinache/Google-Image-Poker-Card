@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScanSearch } from 'lucide-react';
 import queenCardImg from '../assets/images/queen_of_hearts_amazon_1796598578251.jpg';
+import type { AppStrings } from '../i18n/translations';
 import {
   LOWER_GRID_RANKS,
   type PerformerSettings,
   type Rank,
   type SelectedCard,
-  SUIT_LABELS_IT,
   type Suit,
 } from '../types/card';
 import { SuitSymbol } from './SuitSymbol';
@@ -15,6 +15,7 @@ interface QueenCardStageProps {
   selectedCard: SelectedCard;
   onSelectCard: (card: SelectedCard) => void;
   settings: PerformerSettings;
+  strings: AppStrings;
   onZoomChange?: (isZoomed: boolean) => void;
   isLocked?: boolean;
 }
@@ -57,6 +58,7 @@ export function QueenCardStage({
   selectedCard,
   onSelectCard,
   settings,
+  strings,
   onZoomChange,
   isLocked = false,
 }: QueenCardStageProps) {
@@ -566,7 +568,7 @@ export function QueenCardStage({
         >
           <img
             src={queenCardImg}
-            alt="Carta da poker Donna di Cuori Bicycle su sfondo bianco"
+            alt={strings.cardAlt}
             draggable={false}
             referrerPolicy="no-referrer"
             className="w-full h-full object-fill pointer-events-none brightness-[1.03] contrast-[1.02]"
@@ -735,8 +737,8 @@ export function QueenCardStage({
           <span>{trainingPreview.rank}</span>
           <span>
             {trainingPreview.suit
-              ? `di ${SUIT_LABELS_IT[trainingPreview.suit]}`
-              : '· trascina ↑ → ↓ ←'}
+              ? strings.suitLabels[trainingPreview.suit]
+              : `· ${strings.dragPrompt}`}
           </span>
         </div>
       )}

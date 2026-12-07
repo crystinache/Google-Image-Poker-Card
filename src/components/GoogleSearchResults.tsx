@@ -2,14 +2,17 @@ import { Camera, Mic, Search } from 'lucide-react';
 import bicycleDeckImg from '../assets/images/bicycle_deck_amazon_1796598577139.jpg';
 import pokerFanImg from '../assets/images/poker_cards_fan_amazon_1796598578727.jpg';
 import queenCardImg from '../assets/images/queen_of_hearts_amazon_1796598578251.jpg';
+import type { AppStrings } from '../i18n/translations';
 
 interface GoogleSearchResultsProps {
   isDark: boolean;
+  strings: AppStrings;
   onOpenQueenCard: () => void;
 }
 
 export function GoogleSearchResults({
   isDark,
+  strings,
   onOpenQueenCard,
 }: GoogleSearchResultsProps) {
   const bg = isDark ? 'bg-[#202124] text-[#e8eaed]' : 'bg-white text-[#202124]';
@@ -33,9 +36,9 @@ export function GoogleSearchResults({
             <button
               type="button"
               onClick={onOpenQueenCard}
-              className="px-3 py-1.5 rounded-full bg-[#8ab4f8] text-[#202124] text-xs font-semibold"
+              className="px-3 py-1.5 rounded-full bg-[#1a73e8] text-white text-xs font-semibold"
             >
-              Apri risultato
+              {strings.openResultBtn}
             </button>
           </div>
 
@@ -43,21 +46,21 @@ export function GoogleSearchResults({
             className={`flex items-center gap-3 px-4 h-11 rounded-full border ${surface}`}
           >
             <Search className={`w-4 h-4 shrink-0 ${muted}`} />
-            <span className="text-sm truncate flex-1">
-              carta da poker donna di cuori amazon
+            <span className="text-sm truncate flex-1 font-medium">
+              {strings.searchQueryPlaceholder}
             </span>
             <Mic className={`w-4 h-4 shrink-0 ${muted}`} />
             <Camera className={`w-4 h-4 shrink-0 ${muted}`} />
           </div>
 
           <div className="flex items-center gap-6 text-xs font-medium overflow-x-auto no-scrollbar pt-0.5">
-            <span className={`pb-2 ${muted} whitespace-nowrap`}>Tutte</span>
-            <span className="pb-2 border-b-2 border-[#8ab4f8] text-[#8ab4f8] whitespace-nowrap">
-              Immagini
+            <span className={`pb-2 ${muted} whitespace-nowrap`}>{strings.tabAll}</span>
+            <span className="pb-2 border-b-2 border-[#1a73e8] text-[#1a73e8] whitespace-nowrap">
+              {strings.tabImages}
             </span>
-            <span className={`pb-2 ${muted} whitespace-nowrap`}>Shopping</span>
-            <span className={`pb-2 ${muted} whitespace-nowrap`}>Video</span>
-            <span className={`pb-2 ${muted} whitespace-nowrap`}>Notizie</span>
+            <span className={`pb-2 ${muted} whitespace-nowrap`}>{strings.tabShopping}</span>
+            <span className={`pb-2 ${muted} whitespace-nowrap`}>{strings.tabVideos}</span>
+            <span className={`pb-2 ${muted} whitespace-nowrap`}>{strings.tabNews}</span>
           </div>
         </div>
       </header>
@@ -74,15 +77,15 @@ export function GoogleSearchResults({
             <div className="aspect-[3/4] rounded-xl overflow-hidden bg-white border border-black/10 p-2 flex items-center justify-center transition-transform group-active:scale-[0.98]">
               <img
                 src={queenCardImg}
-                alt="Bicycle Carta Singola Donna di Cuori"
+                alt={strings.productTitleShort}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
-              <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
-                Bicycle Carta Singola Donna di Cuori - Poker Size
+              <p className="text-sm font-bold truncate">Amazon.com</p>
+              <p className="text-xs font-bold leading-snug line-clamp-2 mt-0.5">
+                {strings.productTitleShort}
               </p>
             </div>
           </button>
@@ -96,15 +99,15 @@ export function GoogleSearchResults({
             <div className="aspect-[3/4] rounded-xl overflow-hidden bg-white border border-black/10 p-3 flex items-center justify-center">
               <img
                 src={bicycleDeckImg}
-                alt="Mazzo Carte Bicycle Standard Rosso"
+                alt={strings.relatedDeckTitle}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
-              <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
-                Bicycle Mazzo Carte da Poker Standard Rosso
+              <p className="text-sm font-bold truncate">Amazon.com</p>
+              <p className="text-xs font-bold leading-snug line-clamp-2 mt-0.5">
+                {strings.relatedDeckTitle}
               </p>
             </div>
           </button>
@@ -118,15 +121,15 @@ export function GoogleSearchResults({
             <div className="aspect-[3/4] rounded-xl overflow-hidden bg-white border border-black/10 p-3 flex items-center justify-center">
               <img
                 src={pokerFanImg}
-                alt="Carte da Poker Professionali Set"
+                alt={strings.relatedFanTitle}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
-              <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
-                Set Carte da Gioco Poker 100% Plastica
+              <p className="text-sm font-bold truncate">Amazon.com</p>
+              <p className="text-xs font-bold leading-snug line-clamp-2 mt-0.5">
+                {strings.relatedFanTitle}
               </p>
             </div>
           </button>
@@ -149,9 +152,9 @@ export function GoogleSearchResults({
               </div>
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
-              <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
-                Carta Singola Regina di Cuori Poker Classic
+              <p className="text-sm font-bold truncate">Amazon.com</p>
+              <p className="text-xs font-bold leading-snug line-clamp-2 mt-0.5">
+                {strings.relatedClassicTitle}
               </p>
             </div>
           </button>

@@ -9,7 +9,7 @@ import {
   Share2,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import bicycleDeckImg from './assets/images/bicycle_deck_amazon_1796598577139.jpg';
 import pokerFanImg from './assets/images/poker_cards_fan_amazon_1796598578727.jpg';
 import { AmazonPreviewSheet } from './components/AmazonPreviewSheet';
@@ -17,20 +17,23 @@ import { GoogleSearchResults } from './components/GoogleSearchResults';
 import { QueenCardStage } from './components/QueenCardStage';
 import { SecretSettingsModal } from './components/SecretSettingsModal';
 import { SuitSymbol } from './components/SuitSymbol';
+import { detectDeviceLanguage, TRANSLATIONS } from './i18n/translations';
 import {
   DEFAULT_SETTINGS,
   type PerformerSettings,
-  RANK_SPOKEN_IT,
   type SelectedCard,
-  SUIT_SPOKEN_IT,
 } from './types/card';
 
 const SETTINGS_STORAGE_KEY = 'qh_viewer_prefs_v3';
 
-function AmazonMark() {
+function AmazonMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const boxClass = size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
+  const iconClass = size === 'sm' ? 'w-3.5 h-3.5' : 'w-4 h-4';
   return (
-    <span className="w-5 h-5 rounded-full bg-white border border-black/10 flex items-center justify-center shrink-0">
-      <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden="true">
+    <span
+      className={`${boxClass} rounded-full bg-white border border-black/10 flex items-center justify-center shrink-0`}
+    >
+      <svg viewBox="0 0 24 24" className={iconClass} aria-hidden="true">
         <path
           fill="#232f3e"
           d="M14.3 13.4c-.2.3-.5.5-.9.5-.5 0-.8-.4-.8-.9 0-.8.7-1.1 1.7-1.2v1.6zm2.1 1.7c-.2-.2-.3-.5-.3-.8v-2.6c0-1.6-.9-2.5-2.6-2.5-1.3 0-2.4.5-2.8 1.6-.1.2.1.4.3.4l1.2.2c.2 0 .3-.2.4-.3.2-.4.5-.6 1-.6.6 0 .9.3.9.9v.5c-1.8.2-3.5.7-3.5 2.4 0 1.2.9 2 2 2 .8 0 1.5-.3 2-.9.2.3.4.5.7.7.1.1.3.1.4 0l.4-.4c.1-.1.1-.3-.1-.6z"
@@ -45,6 +48,9 @@ function AmazonMark() {
 }
 
 export default function App() {
+  const lang = useMemo(() => detectDeviceLanguage(), []);
+  const strings = TRANSLATIONS[lang];
+
   const [viewMode, setViewMode] = useState<'viewer' | 'results'>('viewer');
   const [selectedCard, setSelectedCard] = useState<SelectedCard>(null);
   const [isCardLocked, setIsCardLocked] = useState(false);
@@ -59,6 +65,11 @@ export default function App() {
   useEffect(() => {
     selectedCardRef.current = selectedCard;
   }, [selectedCard]);
+
+  useEffect(() => {
+    document.documentElement.lang = strings.htmlLang;
+    document.title = strings.pageTitle;
+  }, [strings]);
 
   const [settings, setSettings] = useState<PerformerSettings>(() => {
     try {
@@ -148,8 +159,8 @@ export default function App() {
     const onPopState = () => {
       const card = selectedCardRef.current;
       const query = card
-        ? `${RANK_SPOKEN_IT[card.rank]} di ${SUIT_SPOKEN_IT[card.suit]} carta`
-        : 'donna di cuori carta';
+        ? strings.buildSearchQuery(card.rank, card.suit)
+        : strings.buildSearchQuery('Q', 'hearts');
       navigateExternalReplace(
         `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
       );
@@ -174,7 +185,7 @@ export default function App() {
       });
       window.removeEventListener('popstate', onPopState);
     };
-  }, [navigateExternalReplace]);
+  }, [navigateExternalReplace, strings]);
 
   const handleMorePointerDown = () => {
     moreLongPressFiredRef.current = false;
@@ -236,30 +247,6 @@ export default function App() {
     }
   };
 
-  const performShare = async () => {
-    const shareData = {
-      title: 'Bicycle Carta Singola Donna di Cuori - Amazon.com',
-      text: 'Guarda questa immagine trovata su Google Immagini',
-      url: window.location.href,
-    };
-
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch {
-        // Fallback to clipboard toast if cancelled or blocked
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast('Link copiato negli appunti');
-    } catch {
-      showToast('Link pronto per la condivisione');
-    }
-  };
-
   const handleShareClick = () => {
     if (shareTapTimerRef.current !== null) {
       window.clearTimeout(shareTapTimerRef.current);
@@ -271,22 +258,22 @@ export default function App() {
     }
     shareTapTimerRef.current = window.setTimeout(() => {
       shareTapTimerRef.current = null;
-      void performShare();
-    }, 320);
+    }, 350);
   };
 
   const handleToggleSave = () => {
     setIsSaved((prev) => {
       const next = !prev;
-      showToast(
-        next ? 'Immagine salvata nelle raccolte' : 'Rimossa dalle raccolte'
-      );
+      showToast(next ? strings.savedToast : strings.removedToast);
       return next;
     });
   };
 
   const handleVisitGoogleImages = () => {
-    navigateExternalReplace('https://www.google.com/search?tbm=isch&q=donna+di+cuori');
+    const query = strings.buildSearchQuery('Q', 'hearts');
+    navigateExternalReplace(
+      `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
+    );
   };
 
   const handleResetSelection = useCallback(() => {
@@ -329,6 +316,7 @@ export default function App() {
     return (
       <GoogleSearchResults
         isDark={isDark}
+        strings={strings}
         onOpenQueenCard={handleOpenFromResults}
       />
     );
@@ -361,7 +349,9 @@ export default function App() {
           className="flex items-center gap-2 py-2 px-2 rounded-lg min-w-0 text-left focus:outline-none"
         >
           <AmazonMark />
-          <span className="text-sm font-medium truncate">Amazon.com</span>
+          <span className="text-[17px] sm:text-lg font-bold truncate">
+            Amazon.com
+          </span>
         </button>
 
         {/* Right: 3 dots (left of X) and X (far right) */}
@@ -375,7 +365,7 @@ export default function App() {
               onPointerCancel={cancelMoreLongPress}
               onContextMenu={(e) => e.preventDefault()}
               onClick={handleMoreClick}
-              aria-label="Altre opzioni"
+              aria-label={strings.moreOptionsLabel}
               className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full select-none ${
                 isDark
                   ? 'hover:bg-white/10 active:bg-white/15'
@@ -403,29 +393,29 @@ export default function App() {
                     className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/10 dark:hover:bg-white/10"
                   >
                     <Info className="w-4 h-4 opacity-80" />
-                    <span>Informazioni prodotto</span>
+                    <span>{strings.menuProductInfo}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setShowMoreMenu(false);
-                      showToast('Segnalazione inviata');
+                      showToast(strings.reportSentToast);
                     }}
                     className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/10 dark:hover:bg-white/10"
                   >
                     <Flag className="w-4 h-4 opacity-80" />
-                    <span>Segnala immagine</span>
+                    <span>{strings.menuReportImage}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       setShowMoreMenu(false);
-                      showToast('Tocca due volte per ingrandire');
+                      showToast(strings.helpZoomToast);
                     }}
                     className="w-full px-4 py-2.5 text-left flex items-center gap-3 hover:bg-black/10 dark:hover:bg-white/10"
                   >
                     <HelpCircle className="w-4 h-4 opacity-80" />
-                    <span>Guida</span>
+                    <span>{strings.menuHelp}</span>
                   </button>
                 </div>
               </>
@@ -435,7 +425,7 @@ export default function App() {
           <button
             type="button"
             onClick={handleCloseToResults}
-            aria-label="Chiudi immagine"
+            aria-label={strings.closeImageLabel}
             className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full ${
               isDark
                 ? 'hover:bg-white/10 active:bg-white/15'
@@ -473,6 +463,7 @@ export default function App() {
                 selectedCard={selectedCard}
                 onSelectCard={setSelectedCard}
                 settings={settings}
+                strings={strings}
                 onZoomChange={handleZoomChange}
                 isLocked={isCardLocked}
               />
@@ -485,18 +476,20 @@ export default function App() {
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs">
                 <AmazonMark />
-                <span className="font-medium">Amazon.com</span>
+                <span className="text-[17px] sm:text-lg font-bold">
+                  Amazon.com
+                </span>
                 <span className={mutedText} aria-hidden="true">
                   ·
                 </span>
                 <span className={isDark ? 'text-emerald-400' : 'text-emerald-700'}>
-                  Disponibile
+                  {strings.available}
                 </span>
               </div>
 
               <div className="flex items-start justify-between gap-3">
-                <h1 className="text-[16px] sm:text-lg font-normal leading-snug flex-1 min-w-0">
-                  Bicycle Carta Singola Donna di Cuori – Mazzo Standard Poker Size (Rosso)
+                <h1 className="text-[16px] sm:text-lg font-bold leading-snug flex-1 min-w-0">
+                  {strings.productTitle}
                 </h1>
 
                 <button
@@ -504,14 +497,14 @@ export default function App() {
                   onClick={handleVisitGoogleImages}
                   className={`h-11 px-4 rounded-full text-sm font-medium flex items-center justify-center gap-1.5 shrink-0 transition-transform active:scale-[0.98] whitespace-nowrap ${primaryBtn}`}
                 >
-                  <span>Visita</span>
+                  <span>{strings.visit}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                 </button>
               </div>
 
               <div className={`flex items-center gap-2 text-xs ${mutedText}`}>
                 {selectedCard && !isCardLocked ? (
-                  <span className="font-medium tabular-nums inline-flex items-center">
+                  <span className="font-bold tabular-nums inline-flex items-center">
                     <SuitSymbol
                       suit={selectedCard.suit}
                       className="w-[11px] h-[11px] inline-block mr-[1px]"
@@ -519,10 +512,10 @@ export default function App() {
                     <span>{selectedCard.rank},99*</span>
                   </span>
                 ) : (
-                  <span className="font-medium tabular-nums">€4,99*</span>
+                  <span className="font-bold tabular-nums">€4,99*</span>
                 )}
                 <span aria-hidden="true">·</span>
-                <span>Consegna gratuita Prime</span>
+                <span>{strings.freePrime}</span>
               </div>
             </div>
 
@@ -534,7 +527,7 @@ export default function App() {
                 className={`h-11 px-3 rounded-full border text-sm font-medium flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
               >
                 <Share2 className="w-3.5 h-3.5 shrink-0" />
-                <span>Condividi</span>
+                <span>{strings.share}</span>
               </button>
 
               <button
@@ -545,7 +538,7 @@ export default function App() {
                 <Bookmark
                   className={`w-3.5 h-3.5 shrink-0 ${isSaved ? 'fill-current' : ''}`}
                 />
-                <span>{isSaved ? 'Salvata' : 'Salva'}</span>
+                <span>{isSaved ? strings.saved : strings.save}</span>
               </button>
             </div>
 
@@ -557,14 +550,16 @@ export default function App() {
               onPointerCancel={cancelCopyrightPress}
               className={`text-[11px] leading-relaxed select-none cursor-default ${mutedText}`}
             >
-              * Le immagini potrebbero essere soggette a copyright.{' '}
-              <span className="underline underline-offset-2">Scopri di più</span>
+              {strings.copyrightNotice}{' '}
+              <span className="underline underline-offset-2">
+                {strings.learnMore}
+              </span>
             </p>
 
-            {/* Hairline Divider & Related Images ("Immagini correlate") */}
+            {/* Hairline Divider & Related Images */}
             <div className={`pt-4 border-t ${dividerBorder} space-y-3`}>
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-medium">Immagini correlate</h2>
+                <h2 className="text-sm font-bold">{strings.relatedImages}</h2>
                 <button
                   type="button"
                   onClick={handleCloseToResults}
@@ -572,7 +567,7 @@ export default function App() {
                     isDark ? 'text-[#8ab4f8]' : 'text-[#1a73e8]'
                   }`}
                 >
-                  <span>Mostra tutto</span>
+                  <span>{strings.showAll}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -586,16 +581,16 @@ export default function App() {
                   <div className="aspect-square rounded-xl bg-white p-2.5 overflow-hidden border border-black/10 flex items-center justify-center">
                     <img
                       src={bicycleDeckImg}
-                      alt="Mazzo Carte Bicycle Standard Rosso"
+                      alt={strings.relatedDeckTitle}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                     />
                   </div>
-                  <p className={`text-[11px] mt-1.5 truncate ${mutedText}`}>
+                  <p className={`text-[11px] font-bold mt-1.5 truncate ${mutedText}`}>
                     Amazon.com
                   </p>
-                  <p className="text-xs leading-snug line-clamp-2">
-                    Bicycle Mazzo Standard Rosso Poker Size
+                  <p className="text-xs font-bold leading-snug line-clamp-2">
+                    {strings.relatedDeckTitle}
                   </p>
                 </button>
 
@@ -607,16 +602,16 @@ export default function App() {
                   <div className="aspect-square rounded-xl bg-white p-2.5 overflow-hidden border border-black/10 flex items-center justify-center">
                     <img
                       src={pokerFanImg}
-                      alt="Carte da Poker Professionali Set"
+                      alt={strings.relatedFanTitle}
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
                     />
                   </div>
-                  <p className={`text-[11px] mt-1.5 truncate ${mutedText}`}>
+                  <p className={`text-[11px] font-bold mt-1.5 truncate ${mutedText}`}>
                     Amazon.com
                   </p>
-                  <p className="text-xs leading-snug line-clamp-2">
-                    Set Carte da Poker Classic Asso e Re
+                  <p className="text-xs font-bold leading-snug line-clamp-2">
+                    {strings.relatedFanTitle}
                   </p>
                 </button>
               </div>
@@ -635,10 +630,11 @@ export default function App() {
         </div>
       )}
 
-      {/* Visita -> Amazon Product Preview Sheet */}
+      {/* Amazon Product Preview Sheet */}
       <AmazonPreviewSheet
         isOpen={showAmazonSheet}
         onClose={() => setShowAmazonSheet(false)}
+        strings={strings}
       />
 
       {/* Hidden Performer Calibration & Training Modal */}
@@ -649,6 +645,7 @@ export default function App() {
         onClearCard={handleResetSelection}
         settings={settings}
         onUpdateSettings={updateSettings}
+        strings={strings}
       />
     </div>
   );
