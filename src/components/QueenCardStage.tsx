@@ -581,7 +581,6 @@ export function QueenCardStage({
                 left: `${PUPILS.left.xPct}%`,
                 top: `${PUPILS.left.yPct}%`,
                 width: `${pupilWidthPct}%`,
-                opacity: 0.93,
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center pointer-events-none"
             >
@@ -598,7 +597,7 @@ export function QueenCardStage({
                     width="140%"
                     height="140%"
                   >
-                    <feGaussianBlur stdDeviation="0.77" />
+                    <feGaussianBlur stdDeviation="0.85" />
                   </filter>
                 </defs>
                 <text
@@ -628,13 +627,12 @@ export function QueenCardStage({
                 top: `${PUPILS.right.yPct}%`,
                 width: `${pupilWidthPct}%`,
                 color: suitColor,
-                opacity: 0.93,
               }}
               className="absolute -translate-x-1/2 -translate-y-1/2 aspect-square flex items-center justify-center pointer-events-none"
             >
               <SuitSymbol
                 suit={selectedCard.suit}
-                softness={0.77}
+                softness={0.85}
                 className={
                   selectedCard.suit === 'hearts'
                     ? 'w-[50%] h-[50%]'
