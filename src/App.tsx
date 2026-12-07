@@ -25,6 +25,32 @@ import {
 } from './types/card';
 
 const SETTINGS_STORAGE_KEY = 'qh_viewer_prefs_v3';
+const LOCKED_CARD_STORAGE_KEY = 'qh_locked_card_v1';
+
+function loadLockedCard(): SelectedCard {
+  try {
+    const raw = localStorage.getItem(LOCKED_CARD_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { rank?: unknown; suit?: unknown } | null;
+    const validRanks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const validSuits = ['hearts', 'diamonds', 'clubs', 'spades'];
+    if (
+      parsed &&
+      typeof parsed.rank === 'string' &&
+      validRanks.includes(parsed.rank) &&
+      typeof parsed.suit === 'string' &&
+      validSuits.includes(parsed.suit)
+    ) {
+      return {
+        rank: parsed.rank as NonNullable<SelectedCard>['rank'],
+        suit: parsed.suit as NonNullable<SelectedCard>['suit'],
+      };
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return null;
+}
 
 function AmazonMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
   const boxClass = size === 'sm' ? 'w-5 h-5' : 'w-6 h-6';
@@ -51,9 +77,10 @@ export default function App() {
   const lang = useMemo(() => detectDeviceLanguage(), []);
   const strings = TRANSLATIONS[lang];
 
+  const [initialLockedCard] = useState<SelectedCard>(() => loadLockedCard());
   const [viewMode, setViewMode] = useState<'viewer' | 'results'>('viewer');
-  const [selectedCard, setSelectedCard] = useState<SelectedCard>(null);
-  const [isCardLocked, setIsCardLocked] = useState(false);
+  const [selectedCard, setSelectedCard] = useState<SelectedCard>(initialLockedCard);
+  const [isCardLocked, setIsCardLocked] = useState<boolean>(initialLockedCard !== null);
   const [isSaved, setIsSaved] = useState(false);
   const [showAmazonSheet, setShowAmazonSheet] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
@@ -279,12 +306,25 @@ export default function App() {
   const handleResetSelection = useCallback(() => {
     setSelectedCard(null);
     setIsCardLocked(false);
+    try {
+      localStorage.removeItem(LOCKED_CARD_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const handleZoomChange = useCallback((zoomed: boolean) => {
     setIsZoomed(zoomed);
     if (zoomed && selectedCardRef.current) {
       setIsCardLocked(true);
+      try {
+        localStorage.setItem(
+          LOCKED_CARD_STORAGE_KEY,
+          JSON.stringify(selectedCardRef.current)
+        );
+      } catch {
+        // Ignore storage errors
+      }
     }
   }, []);
 
@@ -424,7 +464,7 @@ export default function App() {
 
           <button
             type="button"
-            onClick={handleCloseToResults}
+            onClick={handleVisitGoogleImages}
             aria-label={strings.closeImageLabel}
             className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full ${
               isDark

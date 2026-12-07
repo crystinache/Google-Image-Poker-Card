@@ -532,7 +532,7 @@ export function QueenCardStage({
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUpOrCancel}
       onPointerCancel={handlePointerUpOrCancel}
-      style={{ touchAction: 'none' }}
+      style={{ touchAction: isLocked && !isZoomed ? 'pan-y' : 'none' }}
       className={`relative w-full aspect-[5/7] sm:aspect-[5/7] select-none flex items-center justify-center ${
         isZoomed
           ? 'z-40 overflow-visible bg-transparent'
