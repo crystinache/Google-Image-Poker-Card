@@ -9,26 +9,50 @@ export function SuitSymbol({ suit, className = 'w-full h-full' }: SuitSymbolProp
   switch (suit) {
     case 'hearts':
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          shapeRendering="geometricPrecision"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M12 21.6 C12 21.6 2.4 14.6 2.4 8.1 C2.4 4.7 4.9 2.7 7.7 2.7 C9.8 2.7 11.2 4.4 12 7.3 C12.8 4.4 14.2 2.7 16.3 2.7 C19.1 2.7 21.6 4.7 21.6 8.1 C21.6 14.6 12 21.6 12 21.6 Z" />
         </svg>
       );
     case 'diamonds':
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          shapeRendering="geometricPrecision"
+          className={className}
+          aria-hidden="true"
+        >
           <path d="M12 2L20.5 12L12 22L3.5 12L12 2Z" />
         </svg>
       );
     case 'clubs':
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-          <path d="M12 2.5a4.2 4.2 0 0 0-4.2 4.2c0 1.48.77 2.78 1.93 3.53a4.35 4.35 0 0 0-6.23 3.92 4.35 4.35 0 0 0 4.35 4.35c1.56 0 2.93-.83 3.69-2.06L10.2 21.5h3.6l-1.34-5.06a4.33 4.33 0 0 0 3.69 2.06 4.35 4.35 0 0 0 4.35-4.35 4.35 4.35 0 0 0-6.23-3.92A4.19 4.19 0 0 0 16.2 6.7 4.2 4.2 0 0 0 12 2.5z" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          shapeRendering="geometricPrecision"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M9.7 9.7 A3.9 3.9 0 1 1 14.3 9.7 L14.1 11.1 A4.0 4.0 0 1 1 13.1 15.4 C13.1 18.3 14.0 20.6 15.2 22.2 L8.8 22.2 C10.0 20.6 10.9 18.3 10.9 15.4 A4.0 4.0 0 1 1 9.9 11.1 Z" />
         </svg>
       );
     case 'spades':
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-          <path d="M12 2C9.5 6.1 4 10.2 4 14.3c0 2.65 2.05 4.55 4.55 4.55 1.35 0 2.5-.6 3.15-1.55L10.35 22h3.3l-1.35-4.7c.65.95 1.8 1.55 3.15 1.55 2.5 0 4.55-1.9 4.55-4.55C20 10.2 14.5 6.1 12 2z" />
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          shapeRendering="geometricPrecision"
+          className={className}
+          aria-hidden="true"
+        >
+          <path d="M12 1.6 C10.5 5.4 2.7 9.5 2.7 14.2 C2.7 17.0 4.6 18.4 6.9 18.4 C8.8 18.4 10.1 17.2 10.9 15.5 C10.8 18.5 9.9 20.8 8.8 22.2 L15.2 22.2 C14.1 20.8 13.2 18.5 13.1 15.5 C13.9 17.2 15.2 18.4 17.1 18.4 C19.4 18.4 21.3 17.0 21.3 14.2 C21.3 9.5 13.5 5.4 12 1.6 Z" />
         </svg>
       );
   }

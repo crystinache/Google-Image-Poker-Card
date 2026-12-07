@@ -554,7 +554,7 @@ export function QueenCardStage({
           transition: isAnimatingTransform
             ? 'transform 240ms cubic-bezier(0.16, 1, 0.3, 1)'
             : 'none',
-          willChange: 'transform',
+          willChange: isAnimatingTransform ? 'transform' : 'auto',
         }}
         className="relative w-full h-full flex items-center justify-center"
       >
