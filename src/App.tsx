@@ -327,8 +327,8 @@ export default function App() {
   const mutedText = isDark ? 'text-[#9aa0a6]' : 'text-[#5f6368]';
   const dividerBorder = isDark ? 'border-[#3c4043]' : 'border-[#dadce0]';
   const secondaryBtn = isDark
-    ? 'border-[#5f6368] bg-transparent hover:bg-[#303134] text-[#8ab4f8]'
-    : 'border-[#dadce0] bg-white hover:bg-[#f8f9fa] text-[#1a73e8]';
+    ? 'border-transparent bg-[#a8c7fa] hover:bg-[#93b9f8] text-black'
+    : 'border-transparent bg-[#c2e7ff] hover:bg-[#b0dcfa] text-black';
   const primaryBtn = isDark
     ? 'bg-[#8ab4f8] hover:bg-[#aecbfa] text-[#202124]'
     : 'bg-[#1a73e8] hover:bg-[#1765cc] text-white';
@@ -526,7 +526,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleShareClick}
-                className={`h-11 px-3 rounded-full border text-sm font-medium flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
+                className={`h-11 px-3 rounded-full border text-sm font-normal flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
               >
                 <Share2 className="w-3.5 h-3.5 shrink-0" />
                 <span>{strings.share}</span>
@@ -535,7 +535,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleToggleSave}
-                className={`h-11 px-3 rounded-full border text-sm font-medium flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
+                className={`h-11 px-3 rounded-full border text-sm font-normal flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
               >
                 <Bookmark
                   className={`w-3.5 h-3.5 shrink-0 ${isSaved ? 'fill-current' : ''}`}
