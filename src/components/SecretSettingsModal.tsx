@@ -254,17 +254,6 @@ export function SecretSettingsModal({
             <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#25272a] rounded-xl">
               <button
                 type="button"
-                onClick={() => onUpdateSettings({ googleTheme: 'dark' })}
-                className={`py-2 text-xs font-medium rounded-lg transition-colors ${
-                  settings.googleTheme === 'dark'
-                    ? 'bg-[#8ab4f8] text-[#202124]'
-                    : 'text-[#e8eaed] hover:bg-[#303134]'
-                }`}
-              >
-                Scuro (Default)
-              </button>
-              <button
-                type="button"
                 onClick={() => onUpdateSettings({ googleTheme: 'light' })}
                 className={`py-2 text-xs font-medium rounded-lg transition-colors ${
                   settings.googleTheme === 'light'
@@ -272,7 +261,18 @@ export function SecretSettingsModal({
                     : 'text-[#e8eaed] hover:bg-[#303134]'
                 }`}
               >
-                Chiaro
+                Chiaro (Default)
+              </button>
+              <button
+                type="button"
+                onClick={() => onUpdateSettings({ googleTheme: 'dark' })}
+                className={`py-2 text-xs font-medium rounded-lg transition-colors ${
+                  settings.googleTheme === 'dark'
+                    ? 'bg-[#8ab4f8] text-[#202124]'
+                    : 'text-[#e8eaed] hover:bg-[#303134]'
+                }`}
+              >
+                Scuro
               </button>
             </div>
           </div>
@@ -294,7 +294,7 @@ export function SecretSettingsModal({
         </div>
 
         <p className="text-[11px] text-[#9aa0a6] pt-2 border-t border-[#303134] leading-relaxed">
-          Suggerimento: doppio tap sulla carta per ingrandire direttamente sugli occhi della Donna di Cuori. Tocca il logo &quot;Amazon.it&quot; in alto per azzerare silenziosamente le pupille.
+          Suggerimento: doppio tap su &quot;Condividi&quot; per alternare modalità Chiara/Scura. Tocca &quot;Amazon.com&quot; in alto a sinistra per sbloccare e azzerare le pupille.
         </p>
       </div>
     </div>

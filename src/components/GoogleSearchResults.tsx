@@ -80,7 +80,7 @@ export function GoogleSearchResults({
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.it</p>
+              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
               <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
                 Bicycle Carta Singola Donna di Cuori - Poker Size
               </p>
@@ -102,7 +102,7 @@ export function GoogleSearchResults({
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.it</p>
+              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
               <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
                 Bicycle Mazzo Carte da Poker Standard Rosso
               </p>
@@ -124,7 +124,7 @@ export function GoogleSearchResults({
               />
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.it</p>
+              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
               <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
                 Set Carte da Gioco Poker 100% Plastica
               </p>
@@ -149,7 +149,7 @@ export function GoogleSearchResults({
               </div>
             </div>
             <div className="pt-1.5 px-0.5">
-              <p className={`text-[11px] ${muted} truncate`}>Amazon.it</p>
+              <p className={`text-[11px] ${muted} truncate`}>Amazon.com</p>
               <p className="text-xs font-medium leading-snug line-clamp-2 mt-0.5">
                 Carta Singola Regina di Cuori Poker Classic
               </p>

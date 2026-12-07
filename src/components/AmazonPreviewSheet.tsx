@@ -33,7 +33,7 @@ export function AmazonPreviewSheet({ isOpen, onClose }: AmazonPreviewSheetProps)
 
           <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium truncate px-2">
             <Lock className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-            <span className="truncate">www.amazon.it/dp/B09QHEART8</span>
+            <span className="truncate">www.amazon.com/dp/B09QHEART8</span>
           </div>
 
           <button
@@ -49,7 +49,7 @@ export function AmazonPreviewSheet({ isOpen, onClose }: AmazonPreviewSheetProps)
         <div className="bg-[#232f3e] text-white px-4 py-2.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="font-bold text-base tracking-tight">amazon</span>
-            <span className="text-xs text-[#ff9900] font-semibold">.it</span>
+            <span className="text-xs text-[#ff9900] font-semibold">.com</span>
           </div>
           <span className="text-xs text-slate-300">Spedizione in Italia</span>
         </div>

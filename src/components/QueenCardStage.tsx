@@ -16,6 +16,7 @@ interface QueenCardStageProps {
   onSelectCard: (card: SelectedCard) => void;
   settings: PerformerSettings;
   onZoomChange?: (isZoomed: boolean) => void;
+  isLocked?: boolean;
 }
 
 // Verified exact card bounding box inside 896x1200 queen_of_hearts_amazon image
@@ -57,6 +58,7 @@ export function QueenCardStage({
   onSelectCard,
   settings,
   onZoomChange,
+  isLocked = false,
 }: QueenCardStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const cardGridRef = useRef<HTMLDivElement | null>(null);
@@ -396,7 +398,7 @@ export function QueenCardStage({
           pressedRank: null,
           moved: false,
         };
-      } else {
+      } else if (!isLocked) {
         const rank = resolveRankAtPoint(e.clientX, e.clientY);
         gestureRef.current = {
           mode: 'swipe',
@@ -410,6 +412,17 @@ export function QueenCardStage({
         if (settings.showTrainingGrid) {
           setTrainingPreview({ rank, suit: null });
         }
+      } else {
+        // Card is locked after zoom: still allow double-tap zoom without changing card
+        gestureRef.current = {
+          mode: 'swipe',
+          startX: e.clientX,
+          startY: e.clientY,
+          startPanX: pan.x,
+          startPanY: pan.y,
+          pressedRank: null,
+          moved: false,
+        };
       }
     }
   };

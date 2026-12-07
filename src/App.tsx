@@ -16,13 +16,16 @@ import { AmazonPreviewSheet } from './components/AmazonPreviewSheet';
 import { GoogleSearchResults } from './components/GoogleSearchResults';
 import { QueenCardStage } from './components/QueenCardStage';
 import { SecretSettingsModal } from './components/SecretSettingsModal';
+import { SuitSymbol } from './components/SuitSymbol';
 import {
   DEFAULT_SETTINGS,
   type PerformerSettings,
+  RANK_SPOKEN_IT,
   type SelectedCard,
+  SUIT_SPOKEN_IT,
 } from './types/card';
 
-const SETTINGS_STORAGE_KEY = 'qh_viewer_prefs_v2';
+const SETTINGS_STORAGE_KEY = 'qh_viewer_prefs_v3';
 
 function AmazonMark() {
   return (
@@ -44,12 +47,18 @@ function AmazonMark() {
 export default function App() {
   const [viewMode, setViewMode] = useState<'viewer' | 'results'>('viewer');
   const [selectedCard, setSelectedCard] = useState<SelectedCard>(null);
+  const [isCardLocked, setIsCardLocked] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [showAmazonSheet, setShowAmazonSheet] = useState(false);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showSecretModal, setShowSecretModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
+
+  const selectedCardRef = useRef<SelectedCard>(selectedCard);
+  useEffect(() => {
+    selectedCardRef.current = selectedCard;
+  }, [selectedCard]);
 
   const [settings, setSettings] = useState<PerformerSettings>(() => {
     try {
@@ -92,6 +101,20 @@ export default function App() {
   const moreLongPressFiredRef = useRef(false);
   // Secret long-press timer on copyright line
   const copyrightPressTimerRef = useRef<number | null>(null);
+  // Double-tap timer on Share button to toggle dark mode
+  const shareTapTimerRef = useRef<number | null>(null);
+
+  const navigateExternalReplace = useCallback((url: string) => {
+    try {
+      if (window.top && window.top !== window.self) {
+        window.top.location.replace(url);
+        return;
+      }
+    } catch {
+      // Cross-origin iframe fallback
+    }
+    window.location.replace(url);
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -102,6 +125,56 @@ export default function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
+
+  // Intercept phone Back button (popstate) and redirect to Google Images for the active pupil card
+  useEffect(() => {
+    try {
+      window.history.replaceState({ qhBase: true }, '');
+    } catch {
+      // Ignore history errors
+    }
+
+    let armed = false;
+    const armHistoryOnGesture = () => {
+      if (armed) return;
+      armed = true;
+      try {
+        window.history.pushState({ qhGuard: true }, '');
+      } catch {
+        // Ignore history errors
+      }
+    };
+
+    const onPopState = () => {
+      const card = selectedCardRef.current;
+      const query = card
+        ? `${RANK_SPOKEN_IT[card.rank]} di ${SUIT_SPOKEN_IT[card.suit]} carta`
+        : 'donna di cuori carta';
+      navigateExternalReplace(
+        `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
+      );
+    };
+
+    window.addEventListener('pointerdown', armHistoryOnGesture, {
+      once: true,
+      capture: true,
+    });
+    window.addEventListener('touchstart', armHistoryOnGesture, {
+      once: true,
+      capture: true,
+    });
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      window.removeEventListener('pointerdown', armHistoryOnGesture, {
+        capture: true,
+      });
+      window.removeEventListener('touchstart', armHistoryOnGesture, {
+        capture: true,
+      });
+      window.removeEventListener('popstate', onPopState);
+    };
+  }, [navigateExternalReplace]);
 
   const handleMorePointerDown = () => {
     moreLongPressFiredRef.current = false;
@@ -163,9 +236,9 @@ export default function App() {
     }
   };
 
-  const handleShare = async () => {
+  const performShare = async () => {
     const shareData = {
-      title: 'Bicycle Carta Singola Donna di Cuori - Amazon.it',
+      title: 'Bicycle Carta Singola Donna di Cuori - Amazon.com',
       text: 'Guarda questa immagine trovata su Google Immagini',
       url: window.location.href,
     };
@@ -187,6 +260,21 @@ export default function App() {
     }
   };
 
+  const handleShareClick = () => {
+    if (shareTapTimerRef.current !== null) {
+      window.clearTimeout(shareTapTimerRef.current);
+      shareTapTimerRef.current = null;
+      updateSettings({
+        googleTheme: settings.googleTheme === 'dark' ? 'light' : 'dark',
+      });
+      return;
+    }
+    shareTapTimerRef.current = window.setTimeout(() => {
+      shareTapTimerRef.current = null;
+      void performShare();
+    }, 320);
+  };
+
   const handleToggleSave = () => {
     setIsSaved((prev) => {
       const next = !prev;
@@ -198,26 +286,29 @@ export default function App() {
   };
 
   const handleVisitGoogleImages = () => {
-    const targetUrl = 'https://www.google.com/search?tbm=isch&q=donna+di+cuori';
-    try {
-      if (window.top && window.top !== window.self) {
-        window.top.location.replace(targetUrl);
-        return;
-      }
-    } catch {
-      // Cross-origin iframe fallback
-    }
-    window.location.replace(targetUrl);
+    navigateExternalReplace('https://www.google.com/search?tbm=isch&q=donna+di+cuori');
   };
+
+  const handleResetSelection = useCallback(() => {
+    setSelectedCard(null);
+    setIsCardLocked(false);
+  }, []);
+
+  const handleZoomChange = useCallback((zoomed: boolean) => {
+    setIsZoomed(zoomed);
+    if (zoomed && selectedCardRef.current) {
+      setIsCardLocked(true);
+    }
+  }, []);
 
   const handleCloseToResults = () => {
     setShowMoreMenu(false);
-    setSelectedCard(null);
+    handleResetSelection();
     setViewMode('results');
   };
 
   const handleOpenFromResults = () => {
-    setSelectedCard(null);
+    handleResetSelection();
     setViewMode('viewer');
   };
 
@@ -228,6 +319,10 @@ export default function App() {
     document.body.className = isDark
       ? 'bg-[#202124] text-[#e8eaed] antialiased'
       : 'bg-white text-[#202124] antialiased';
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) {
+      themeMeta.setAttribute('content', isDark ? '#202124' : '#ffffff');
+    }
   }, [isDark]);
 
   if (viewMode === 'results') {
@@ -259,14 +354,14 @@ export default function App() {
       <header
         className={`sticky top-0 z-30 ${headerBg} backdrop-blur-md px-2 sm:px-4 h-[52px] flex items-center justify-between border-b ${dividerBorder}`}
       >
-        {/* Left: Amazon.it source (tap silently clears pupils) */}
+        {/* Left: Amazon.com source (tap silently resets pupils and price) */}
         <button
           type="button"
-          onClick={() => setSelectedCard(null)}
+          onClick={handleResetSelection}
           className="flex items-center gap-2 py-2 px-2 rounded-lg min-w-0 text-left focus:outline-none"
         >
           <AmazonMark />
-          <span className="text-sm font-medium truncate">Amazon.it</span>
+          <span className="text-sm font-medium truncate">Amazon.com</span>
         </button>
 
         {/* Right: 3 dots (left of X) and X (far right) */}
@@ -281,7 +376,11 @@ export default function App() {
               onContextMenu={(e) => e.preventDefault()}
               onClick={handleMoreClick}
               aria-label="Altre opzioni"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/15 select-none"
+              className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full select-none ${
+                isDark
+                  ? 'hover:bg-white/10 active:bg-white/15'
+                  : 'hover:bg-black/5 active:bg-black/10'
+              }`}
             >
               <MoreVertical className="w-5 h-5" />
             </button>
@@ -337,7 +436,11 @@ export default function App() {
             type="button"
             onClick={handleCloseToResults}
             aria-label="Chiudi immagine"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full hover:bg-white/10 active:bg-white/15"
+            className={`min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full ${
+              isDark
+                ? 'hover:bg-white/10 active:bg-white/15'
+                : 'hover:bg-black/5 active:bg-black/10'
+            }`}
           >
             <X className="w-5 h-5" />
           </button>
@@ -359,14 +462,19 @@ export default function App() {
               className={
                 isZoomed
                   ? 'w-full relative z-40 overflow-visible bg-transparent'
-                  : 'w-full lg:rounded-2xl overflow-hidden bg-white lg:border lg:border-white/10'
+                  : `w-full lg:rounded-2xl overflow-hidden bg-white ${
+                      isDark
+                        ? 'lg:border lg:border-white/10'
+                        : 'border-b lg:border border-[#dadce0]'
+                    }`
               }
             >
               <QueenCardStage
                 selectedCard={selectedCard}
                 onSelectCard={setSelectedCard}
                 settings={settings}
-                onZoomChange={setIsZoomed}
+                onZoomChange={handleZoomChange}
+                isLocked={isCardLocked}
               />
             </div>
           </div>
@@ -377,7 +485,7 @@ export default function App() {
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs">
                 <AmazonMark />
-                <span className="font-medium">Amazon.it</span>
+                <span className="font-medium">Amazon.com</span>
                 <span className={mutedText} aria-hidden="true">
                   ·
                 </span>
@@ -402,7 +510,17 @@ export default function App() {
               </div>
 
               <div className={`flex items-center gap-2 text-xs ${mutedText}`}>
-                <span className="font-medium tabular-nums">€4,99*</span>
+                {selectedCard && !isCardLocked ? (
+                  <span className="font-medium tabular-nums inline-flex items-center">
+                    <SuitSymbol
+                      suit={selectedCard.suit}
+                      className="w-[11px] h-[11px] inline-block mr-[1px]"
+                    />
+                    <span>{selectedCard.rank},99*</span>
+                  </span>
+                ) : (
+                  <span className="font-medium tabular-nums">€4,99*</span>
+                )}
                 <span aria-hidden="true">·</span>
                 <span>Consegna gratuita Prime</span>
               </div>
@@ -412,7 +530,7 @@ export default function App() {
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <button
                 type="button"
-                onClick={handleShare}
+                onClick={handleShareClick}
                 className={`h-11 px-3 rounded-full border text-sm font-medium flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
               >
                 <Share2 className="w-3.5 h-3.5 shrink-0" />
@@ -474,7 +592,7 @@ export default function App() {
                     />
                   </div>
                   <p className={`text-[11px] mt-1.5 truncate ${mutedText}`}>
-                    Amazon.it
+                    Amazon.com
                   </p>
                   <p className="text-xs leading-snug line-clamp-2">
                     Bicycle Mazzo Standard Rosso Poker Size
@@ -495,7 +613,7 @@ export default function App() {
                     />
                   </div>
                   <p className={`text-[11px] mt-1.5 truncate ${mutedText}`}>
-                    Amazon.it
+                    Amazon.com
                   </p>
                   <p className="text-xs leading-snug line-clamp-2">
                     Set Carte da Poker Classic Asso e Re
@@ -528,7 +646,7 @@ export default function App() {
         isOpen={showSecretModal}
         onClose={() => setShowSecretModal(false)}
         selectedCard={selectedCard}
-        onClearCard={() => setSelectedCard(null)}
+        onClearCard={handleResetSelection}
         settings={settings}
         onUpdateSettings={updateSettings}
       />
