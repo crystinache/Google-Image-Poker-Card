@@ -40,7 +40,7 @@ const PUPIL_WIDTH_PCT: Record<PerformerSettings['pupilScale'], number> = {
   large: 1.45,
 };
 
-const BASE_CROP_SCALE = 1.403;
+const BASE_CROP_SCALE = 1.333;
 const SWIPE_THRESHOLD_PX = 18;
 
 function clamp(val: number, min: number, max: number) {
@@ -172,8 +172,8 @@ export function QueenCardStage({
       const rect = stage.getBoundingClientRect();
       const vh = typeof window !== 'undefined' ? window.innerHeight : rect.height;
       const stageCenterY = rect.top + rect.height / 2;
-      // Eyes sit around ~27.7% above stage center vertically
-      const eyeOffsetFromStageCenter = -0.277 * rect.height;
+      // Eyes sit around ~26.0% above stage center vertically
+      const eyeOffsetFromStageCenter = -0.26 * rect.height;
       const targetScreenOffset = vh / 2 - stageCenterY;
       const { maxX, maxY } = getMaxPan(targetZoom);
       setZoom(targetZoom);
@@ -536,7 +536,7 @@ export function QueenCardStage({
       className={`relative w-full aspect-[5/7] sm:aspect-[5/7] select-none flex items-center justify-center ${
         isZoomed
           ? 'z-40 overflow-visible bg-transparent'
-          : 'overflow-hidden bg-[#ffffff]'
+          : 'overflow-hidden bg-[#e6e8ec]'
       }`}
     >
       {/* Full-window backdrop when zoomed so image breaks out over entire viewport */}
@@ -562,7 +562,7 @@ export function QueenCardStage({
         <div
           style={{
             transform: `scale(${BASE_CROP_SCALE})`,
-            transformOrigin: '50% 54.5%',
+            transformOrigin: '50% 54.0%',
           }}
           className="relative w-full aspect-[896/1200]"
         >
@@ -571,7 +571,7 @@ export function QueenCardStage({
             alt={strings.cardAlt}
             draggable={false}
             referrerPolicy="no-referrer"
-            className="w-full h-full object-fill pointer-events-none brightness-[1.03] contrast-[1.02]"
+            className="w-full h-full object-fill pointer-events-none"
           />
 
           {/* Left Eye Pupil -> Card Rank (A - K) directly on card's black pupil, zero animation */}
