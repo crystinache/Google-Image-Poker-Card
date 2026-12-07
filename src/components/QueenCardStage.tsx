@@ -35,9 +35,9 @@ const PUPILS = {
 };
 
 const PUPIL_WIDTH_PCT: Record<PerformerSettings['pupilScale'], number> = {
-  compact: 0.95,
-  standard: 1.18,
-  large: 1.45,
+  compact: 0.77,
+  standard: 0.95,
+  large: 1.18,
 };
 
 const BASE_CROP_SCALE = 1.333;
@@ -598,7 +598,7 @@ export function QueenCardStage({
                     width="140%"
                     height="140%"
                   >
-                    <feGaussianBlur stdDeviation="0.55" />
+                    <feGaussianBlur stdDeviation="0.67" />
                   </filter>
                 </defs>
                 <text
@@ -634,8 +634,7 @@ export function QueenCardStage({
             >
               <SuitSymbol
                 suit={selectedCard.suit}
-                pixelated
-                softness={0.35}
+                softness={0.67}
                 className={
                   selectedCard.suit === 'hearts'
                     ? 'w-[50%] h-[50%]'
