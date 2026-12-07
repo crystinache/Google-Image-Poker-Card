@@ -192,12 +192,27 @@ export function QueenCardStage({
     const nx = clamp((clientX - rect.left) / rect.width, 0, 0.9999);
     const ny = clamp((clientY - rect.top) / rect.height, 0, 0.9999);
 
-    if (ny < 0.5) {
+    // 4 anatomical rows inside card bounds:
+    // Row 1 (0 -> 28.2%): K (top edge to upper Queen chin)
+    // Row 2 (28.2% -> 50.0%): A - 4 (upper chin to card midpoint)
+    // Row 3 (50.0% -> 72.5%): 5 - 8 (card midpoint to lower Queen chin)
+    // Row 4 (72.5% -> 100%): 9 - Q (lower chin to bottom edge)
+    const TOP_CHIN_Y = 0.282;
+    const MID_Y = 0.5;
+    const BOTTOM_CHIN_Y = 0.725;
+
+    if (ny < TOP_CHIN_Y) {
       return 'K';
     }
+
     const col = Math.min(3, Math.floor(nx * 4));
-    const row = Math.min(2, Math.floor(((ny - 0.5) / 0.5) * 3));
-    return LOWER_GRID_RANKS[row][col];
+    if (ny < MID_Y) {
+      return LOWER_GRID_RANKS[0][col];
+    }
+    if (ny < BOTTOM_CHIN_Y) {
+      return LOWER_GRID_RANKS[1][col];
+    }
+    return LOWER_GRID_RANKS[2][col];
   }, []);
 
   const commitCardSelection = useCallback(
@@ -608,31 +623,87 @@ export function QueenCardStage({
             className="absolute pointer-events-none"
           >
             {settings.showTrainingGrid && (
-              <div className="w-full h-full flex flex-col border border-sky-500/70 rounded-sm bg-sky-500/5">
-                {/* Upper half: K */}
-                <div className="h-1/2 w-full border-b-2 border-dashed border-sky-500/80 flex items-center justify-center relative">
+              <div className="w-full h-full flex flex-col border border-sky-500/75 rounded-sm bg-sky-500/5">
+                {/* Row 1: Card top -> upper Queen chin (K) */}
+                <div
+                  style={{ height: '28.2%' }}
+                  className={`w-full border-b-2 border-dashed border-sky-500/85 flex items-center justify-center relative ${
+                    trainingPreview?.rank === 'K' ? 'bg-sky-500/35' : ''
+                  }`}
+                >
                   <span className="px-2 py-0.5 rounded bg-slate-900/80 text-white text-xs font-bold tracking-wide">
-                    K (Metà superiore)
+                    K
                   </span>
-                  <div className="absolute bottom-1.5 right-1.5 text-[10px] font-medium bg-slate-900/75 text-sky-200 px-1.5 py-0.5 rounded">
+                  <div className="absolute bottom-1 right-1.5 text-[10px] font-medium bg-slate-900/75 text-sky-200 px-1.5 py-0.5 rounded">
                     ↑♥ →♦ ↓♣ ←♠
                   </div>
                 </div>
 
-                {/* Lower half: 4x3 grid A..Q */}
-                <div className="h-1/2 w-full grid grid-cols-4 grid-rows-3">
-                  {LOWER_GRID_RANKS.flat().map((rank) => {
+                {/* Row 2: Upper chin -> card midpoint (A - 4) */}
+                <div
+                  style={{ height: '21.8%' }}
+                  className="w-full grid grid-cols-4 border-b-2 border-dashed border-sky-500/85"
+                >
+                  {LOWER_GRID_RANKS[0].map((rank) => {
                     const isActive = trainingPreview?.rank === rank;
                     return (
                       <div
                         key={rank}
-                        className={`border border-sky-500/45 flex items-center justify-center text-xs font-bold transition-colors ${
+                        className={`border-r last:border-r-0 border-sky-500/45 flex items-center justify-center text-xs font-bold transition-colors ${
                           isActive
                             ? 'bg-sky-500/45 text-white'
-                            : 'text-sky-950/85 bg-white/30'
+                            : 'text-sky-950/85 bg-white/25'
                         }`}
                       >
-                        <span className="px-1.5 py-0.5 rounded bg-white/80 shadow-xs">
+                        <span className="px-1.5 py-0.5 rounded bg-white/85 shadow-xs">
+                          {rank}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Row 3: Card midpoint -> lower Queen chin (5 - 8) */}
+                <div
+                  style={{ height: '22.5%' }}
+                  className="w-full grid grid-cols-4 border-b-2 border-dashed border-sky-500/85"
+                >
+                  {LOWER_GRID_RANKS[1].map((rank) => {
+                    const isActive = trainingPreview?.rank === rank;
+                    return (
+                      <div
+                        key={rank}
+                        className={`border-r last:border-r-0 border-sky-500/45 flex items-center justify-center text-xs font-bold transition-colors ${
+                          isActive
+                            ? 'bg-sky-500/45 text-white'
+                            : 'text-sky-950/85 bg-white/25'
+                        }`}
+                      >
+                        <span className="px-1.5 py-0.5 rounded bg-white/85 shadow-xs">
+                          {rank}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Row 4: Lower chin -> card bottom (9 - Q) */}
+                <div
+                  style={{ height: '27.5%' }}
+                  className="w-full grid grid-cols-4"
+                >
+                  {LOWER_GRID_RANKS[2].map((rank) => {
+                    const isActive = trainingPreview?.rank === rank;
+                    return (
+                      <div
+                        key={rank}
+                        className={`border-r last:border-r-0 border-sky-500/45 flex items-center justify-center text-xs font-bold transition-colors ${
+                          isActive
+                            ? 'bg-sky-500/45 text-white'
+                            : 'text-sky-950/85 bg-white/25'
+                        }`}
+                      >
+                        <span className="px-1.5 py-0.5 rounded bg-white/85 shadow-xs">
                           {rank}
                         </span>
                       </div>

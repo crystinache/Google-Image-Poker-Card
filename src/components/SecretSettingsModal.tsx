@@ -99,8 +99,8 @@ export function SecretSettingsModal({
           </p>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-[#303134] bg-[#25272a] overflow-hidden text-center">
-              <div className="py-2.5 border-b border-dashed border-[#4b5563] text-xs font-bold text-sky-300">
-                Metà sup. → K
+              <div className="py-2 border-b border-dashed border-[#4b5563] text-[11px] font-bold text-sky-300">
+                Inizio → Mento sup. · K
               </div>
               <div className="grid grid-cols-4 text-[11px] font-semibold">
                 {LOWER_GRID_RANKS.flat().map((rank) => (
