@@ -17,6 +17,7 @@ interface QueenCardStageProps {
   settings: PerformerSettings;
   strings: AppStrings;
   onZoomChange?: (isZoomed: boolean) => void;
+  onCardTouchActiveChange?: (active: boolean) => void;
   isLocked?: boolean;
 }
 
@@ -60,6 +61,7 @@ export function QueenCardStage({
   settings,
   strings,
   onZoomChange,
+  onCardTouchActiveChange,
   isLocked = false,
 }: QueenCardStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -371,6 +373,7 @@ export function QueenCardStage({
     // Ignore button clicks on the subtle Lens/Zoom button
     if ((e.target as HTMLElement).closest('button')) return;
     if (pinchRef.current.active || Date.now() < suppressSwipeUntilRef.current) return;
+    onCardTouchActiveChange?.(true);
 
     if (e.pointerType === 'mouse') {
       try {
@@ -469,6 +472,9 @@ export function QueenCardStage({
   const handlePointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
     const g = gestureRef.current;
     pointersRef.current.delete(e.pointerId);
+    if (pointersRef.current.size === 0) {
+      onCardTouchActiveChange?.(false);
+    }
 
     if (pinchRef.current.active || Date.now() < suppressSwipeUntilRef.current) {
       setTrainingPreview(null);

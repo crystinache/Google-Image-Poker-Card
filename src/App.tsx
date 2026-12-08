@@ -92,6 +92,7 @@ export default function App() {
   const [showSecretModal, setShowSecretModal] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [isTouchingCard, setIsTouchingCard] = useState(false);
 
   const selectedCardRef = useRef<SelectedCard>(selectedCard);
   useEffect(() => {
@@ -146,6 +147,8 @@ export default function App() {
   const copyrightPressTimerRef = useRef<number | null>(null);
   // Double-tap timer on Share button to toggle dark mode
   const shareTapTimerRef = useRef<number | null>(null);
+  // Double-tap timer on Save button to toggle 3-second auto-lock mode
+  const saveTapTimerRef = useRef<number | null>(null);
 
   const navigateExternalReplace = useCallback((url: string) => {
     try {
@@ -304,11 +307,20 @@ export default function App() {
   };
 
   const handleToggleSave = () => {
-    setIsSaved((prev) => {
-      const next = !prev;
-      showToast(next ? strings.savedToast : strings.removedToast);
-      return next;
-    });
+    if (saveTapTimerRef.current !== null) {
+      window.clearTimeout(saveTapTimerRef.current);
+      saveTapTimerRef.current = null;
+      updateSettings({ autoLock3s: !settings.autoLock3s });
+      return;
+    }
+    saveTapTimerRef.current = window.setTimeout(() => {
+      saveTapTimerRef.current = null;
+      setIsSaved((prev) => {
+        const next = !prev;
+        showToast(next ? strings.savedToast : strings.removedToast);
+        return next;
+      });
+    }, 320);
   };
 
   const handleVisitGoogleImages = () => {
@@ -317,6 +329,15 @@ export default function App() {
       `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
     );
   };
+
+  const lockSelectedCard = useCallback((card: NonNullable<SelectedCard>) => {
+    setIsCardLocked(true);
+    try {
+      localStorage.setItem(LOCKED_CARD_STORAGE_KEY, JSON.stringify(card));
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   const handleResetSelection = useCallback(() => {
     setSelectedCard(null);
@@ -328,20 +349,34 @@ export default function App() {
     }
   }, []);
 
-  const handleZoomChange = useCallback((zoomed: boolean) => {
-    setIsZoomed(zoomed);
-    if (zoomed && selectedCardRef.current) {
-      setIsCardLocked(true);
-      try {
-        localStorage.setItem(
-          LOCKED_CARD_STORAGE_KEY,
-          JSON.stringify(selectedCardRef.current)
-        );
-      } catch {
-        // Ignore storage errors
+  const handleZoomChange = useCallback(
+    (zoomed: boolean) => {
+      setIsZoomed(zoomed);
+      if (zoomed && selectedCardRef.current) {
+        lockSelectedCard(selectedCardRef.current);
       }
+    },
+    [lockSelectedCard]
+  );
+
+  // 3-second auto-lock mode: locks the active card after 3s without touching the card or picking another
+  useEffect(() => {
+    if (!settings.autoLock3s || !selectedCard || isCardLocked || isTouchingCard) {
+      return;
     }
-  }, []);
+    const timer = window.setTimeout(() => {
+      lockSelectedCard(selectedCard);
+    }, 3000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [
+    settings.autoLock3s,
+    selectedCard,
+    isCardLocked,
+    isTouchingCard,
+    lockSelectedCard,
+  ]);
 
   const handleCloseToResults = () => {
     setShowMoreMenu(false);
@@ -521,6 +556,7 @@ export default function App() {
                 settings={settings}
                 strings={strings}
                 onZoomChange={handleZoomChange}
+                onCardTouchActiveChange={setIsTouchingCard}
                 isLocked={isCardLocked}
               />
             </div>
@@ -591,7 +627,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleToggleSave}
-                className={`h-11 px-3 rounded-full border text-sm font-normal flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
+                className={`h-11 px-3 rounded-full border text-sm ${
+                  settings.autoLock3s ? 'font-bold' : 'font-normal'
+                } flex items-center justify-center gap-1.5 transition-transform active:scale-[0.98] whitespace-nowrap ${secondaryBtn}`}
               >
                 <Bookmark
                   className={`w-3.5 h-3.5 shrink-0 ${isSaved ? 'fill-current' : ''}`}

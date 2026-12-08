@@ -27,6 +27,7 @@ export interface PerformerSettings {
   revealDelayMs: 0 | 800 | 1500;
   hapticFeedback: boolean;
   googleTheme: 'dark' | 'light';
+  autoLock3s: boolean;
 }
 
 /**
@@ -95,4 +96,5 @@ export const DEFAULT_SETTINGS: PerformerSettings = {
   revealDelayMs: 0,
   hapticFeedback: true,
   googleTheme: 'light',
+  autoLock3s: false,
 };
